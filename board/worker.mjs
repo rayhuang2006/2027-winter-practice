@@ -10,8 +10,51 @@ async function open(db){
  db.prepare('CREATE INDEX IF NOT EXISTS by_week ON chat(week,seq)')
  ])
 }
+// Only the Week 1 roster can sign off. One slot per name, replaceable on the original browser.
+const prefix='w1-1c/'
+async function proofs(req,env,u){
+ const bucket=env.BUCKET
+ const slot=u.searchParams.get('slot')
+ if(req.method==='GET'&&slot===null){
+ const {objects}=await bucket.list({prefix,include:['customMetadata'],limit:10})
+ return reply(objects.map(o=>({slot:Number(o.key.slice(prefix.length)),at:o.uploaded.getTime(),note:decodeURIComponent(o.customMetadata?.note||'')})).sort((a,b)=>b.at-a.at))
+ }
+ if(!/^[0-5]$/.test(slot))return reply({},400)
+ const key=prefix+slot
+ if(req.method==='GET'){
+ const item=await bucket.get(key)
+ return item?new Response(item.body,{headers:{...headers,'Content-Type':'image/jpeg','Content-Security-Policy':"default-src 'none'; sandbox"}}):reply({},404)
+ }
+ if(req.method!=='POST'||req.headers.get('Origin')!==origin)return reply({},403)
+ const size=Number(req.headers.get('Content-Length'))
+ if(!size||size>500000)return reply({},413)
+ const {token,image,note,remove}=await req.json()
+ if(typeof token!=='string'||!/^[-a-f0-9]{36}$/.test(token))return reply({},400)
+ const existing=await bucket.head(key)
+ if(existing&&existing.customMetadata.token!==token)return reply({},409)
+ if(remove){if(existing)await bucket.delete(key);return reply({ok:true})}
+ if(typeof image!=='string'||image.length>480000||typeof note!=='string'||note.length>60)return reply({},400)
+ const jpg=Uint8Array.from(atob(image),c=>c.charCodeAt(0))
+ if(jpg.length<100||jpg[0]!==255||jpg[1]!==216||jpg.at(-2)!==255||jpg.at(-1)!==217)return reply({},400)
+ let frame=false
+ for(let i=2;i+9<jpg.length&&jpg[i]===255;){
+ const marker=jpg[i+1],len=jpg[i+2]*256+jpg[i+3]
+ if(len<2||i+2+len>jpg.length)break
+ if(marker===192||marker===194){
+ const h=jpg[i+5]*256+jpg[i+6],w=jpg[i+7]*256+jpg[i+8]
+ frame=h>0&&w>0&&h<=1800&&w<=1800
+ break
+ }
+ if(marker===218||marker===225)break
+ i+=len+2
+ }
+ if(!frame)return reply({},400)
+ const saved=await bucket.put(key,jpg,{onlyIf:existing?{etagMatches:existing.etag}:{etagDoesNotMatch:'*'},customMetadata:{token,note:encodeURIComponent(note)}})
+ return reply({ok:!!saved},saved?200:409)
+}
 export default {async fetch(req,env){
  const u=new URL(req.url)
+ if(u.pathname==='/api/proofs'){try{return await proofs(req,env,u)}catch{return reply({},400)}}
  if(u.pathname!='/api/board')return Response.redirect(origin+'/2027-winter-practice/',302)
  if(req.method==='OPTIONS')return new Response(null,{headers:{...headers,'Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'}})
  const db=env.DB, w=Number(u.searchParams.get('week'))

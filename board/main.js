@@ -142,7 +142,7 @@ function render(){
  row.append(el('b',ready&&r.total?'#'+place:'—'),el('span',r.who),el('em',ready&&r.total?r.done+' / '+r.total:'—'));scores.append(row)
  }
  comments($('#messages'),'')
- document.querySelectorAll('form button').forEach(b=>b.disabled=busy||!ready)
+ document.querySelectorAll('#board form button').forEach(b=>b.disabled=busy||!ready)
 }
 function statusText(t){$('#mode').textContent=t;$('#connection').textContent=t}
 async function update(data){
@@ -175,13 +175,16 @@ function go(i,t){
  $('#title').textContent=t===2?'六週課表':weeks[i].title
  $('#over').textContent='中央數學  /  '+(t===2?'WINTER  ·  2027':'WEEK '+num(i)+'   ·   '+date(i))
  $('#read').textContent=t===1?'回題單 ↗':'讀講義 ↗';$('.jump').hidden=t===2
- document.querySelectorAll('nav button').forEach((b,j)=>b.className=j===t?'on':'')
+ document.querySelectorAll('nav [data-tab]').forEach((b,j)=>b.className=j===t?'on':'')
  $('#board').hidden=t!==0;$('article').hidden=t!==1;$('#schedule').hidden=t!==2
  $('article').innerHTML=weeks[i].article||'<p>這週的講義還在準備中。</p>'
  if(changed){active="";resetWeek()}
+ $('#checkin').hidden=t!==1||i!==0
+ $('#project').disabled=!weeks[i].deck.length
+ if(typeof window!=='undefined'&&window.onClassTab)window.onClassTab(i,t)
  tasks();render()
 }
-document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>go(w,j))
+document.querySelectorAll('nav [data-tab]').forEach((b,j)=>b.onclick=()=>go(w,j))
 $('#week').onchange=e=>go(+e.target.value,tab);$('#prev').onclick=()=>go(w-1,tab);$('#next').onclick=()=>go(w+1,tab);$('#read').onclick=()=>go(w,tab===1?0:1)
 options($('#person'))
 let saved=''

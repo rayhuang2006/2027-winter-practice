@@ -1,10 +1,18 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>寒假練習簿 · 中央數學</title><style>/*CSS*/</style>
-<header><div class="wrap bar"><strong><b aria-hidden="true">✳</b> 寒假練習簿</strong><nav><button data-tab="0">練習題</button><button data-tab="1">講義</button><button data-tab="2">課表</button></nav><small id="mode">連線中</small></div></header>
+<header><div class="wrap bar"><strong><b aria-hidden="true">✳</b> 寒假練習簿</strong><nav><button data-tab="0">練習題</button><button data-tab="1">講義</button><button id="project">簡報</button><button data-tab="2">課表</button></nav><small id="mode">連線中</small></div></header>
 <main class="wrap"><section class="banner"><div><div class="mono" id="over"></div><h1 id="title"></h1><div class="jump"><button id="prev" aria-label="上一週">←</button><select aria-label="選擇週次" id="week"></select><button id="next" aria-label="下一週">→</button><button id="read">讀講義 ↗</button></div></div>
 <svg id="art" viewBox="0 0 156 66" shape-rendering="crispEdges" aria-hidden="true"></svg></section>
 <section id="board"><div><div class="identity"><label for="person">我是</label> <select id="person"></select> <input id="guest" maxlength="20" placeholder="你的暱稱" aria-label="其他暱稱" hidden><small id="connection" role="status"></small></div><div class="top"><div id="groups"></div><span id="count"></span></div><div id="tasks"></div><p class="foot" id="note"></p></div>
 <aside><section id="rank"><h2>本週排行榜</h2><div id="scores"></div><small>共同題＋個人分配題，同分並列。</small></section><div class="paper"><div class="pin"></div><h2>下課留言板 <span>✎</span></h2>
 <form id="form"><div id="author"></div><textarea id="body" placeholder="哪題卡住了？或是想揪晚餐…" aria-label="留言" maxlength="300" required></textarea><div class="line"><small id="visibility"></small><button type="submit">貼上留言 ↑</button></div></form><div id="messages"></div></div></aside></section>
-<article hidden></article><section id="schedule" hidden></section><p role="status" id="status"></p></main>
+<article hidden></article>
+<section hidden id="checkin"><h2>1C 截圖簽退</h2><p>每個名字一張，截圖和留言會公開。請先裁掉個資。原本的瀏覽器可以重傳或撤下。</p>
+<form id="proofForm">
+<label>我是 <select required id="signer"><option value="">選擇名字</option></select></label>
+<label>選擇截圖或直接貼上 <input id="shot" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<img hidden id="preview" alt="公開前預覽"><label>留言（選填）<input id="caption" maxlength="60" placeholder="例如：這次記得用 long long 了"></label>
+<button type="submit" id="postShot" disabled>公開截圖並簽退</button>
+</form><p id="notice" role="status"></p><div id="proofList"></div></section>
+<section hidden id="screen" aria-label="第一週投影片"><div id="slide"></div><div id="remote"><button id="return">回講義</button><button id="back" aria-label="上一張">←</button><select id="pager" aria-label="跳到投影片"></select><button id="forward" aria-label="下一張">→</button><button id="full">全螢幕</button></div></section><section id="schedule" hidden></section><p role="status" id="status"></p></main>
 <script>const weeks=/*DATA*/;
 /*JS*/</script></html>

@@ -23,3 +23,11 @@ main 存原始碼，gh-pages 根目錄用 board/dist/index.html 和 .nojekyll。
 ## 共用資料
 
 GitHub Pages 提供靜態網頁。共用 API 由獨立的 Worker 和 D1 提供，程式副本在 board/worker.mjs。更新這份副本不會自動重新部署 API。留言保留在資料庫，畫面按週取每串最近 60 則，整週至多 1500 則。題目請用英數字、點、底線或連字號作為代碼，長度至多 20 字。
+
+## 第一堂課
+
+[學生講義](https://rayhuang2006.github.io/2027-winter-practice/#lesson)　[投影簡報](https://rayhuang2006.github.io/2027-winter-practice/#slides-1)　[1C 簽退](https://rayhuang2006.github.io/2027-winter-practice/#checkin)
+
+投影片由 week01/slides.md 產生，單獨一行的三個連字號分頁。鍵盤左右鍵翻頁，Home、End 到首尾。Windows 環境從第 7 頁開始，Mac 從第 9 頁開始，第 11 頁合流。第 25 頁停下來寫 1C。
+
+截圖由瀏覽器轉成 JPEG 後上傳至共用服務的 R2 儲存空間。每個名單選項一張，第一次上傳的瀏覽器保留修改與移除用的憑證。不要清除網站資料或使用無痕模式。截圖和留言公開，無法驗證簽退者的身分。
