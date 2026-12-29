@@ -25,3 +25,4 @@ for i,title in enumerate(['C++ 基礎語法','陣列與排序','常用 STL','基
 (root/'dist').mkdir(exist_ok=True)
 out=read('page.html').replace('/*CSS*/',read('style.css')).replace('/*JS*/',read('main.js')+'\n'+read('class.js')).replace('/*DATA*/',json.dumps(weeks,ensure_ascii=False).replace('</','<\\/'))
 (root/'dist/index.html').write_text(out)
+(root/'dist/apple-touch-icon.png').write_bytes((root.parent/'apple-touch-icon.png').read_bytes())
