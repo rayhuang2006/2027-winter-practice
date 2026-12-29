@@ -3,15 +3,33 @@
 .paper{position:relative;background:#fff2bd;padding:25px 24px 30px;box-shadow:2px 4px 0 #ded9c6;transform:rotate(.7deg)}.pin{position:absolute;top:-10px;left:35%;width:30%;height:23px;transform:rotate(-5deg);background:repeating-linear-gradient(90deg,#ec886599 0 6px,#ffb18d99 6px 12px)}h2{margin:0 0 16px;font-size:22px}.paper h2 span{float:right;color:var(--red);font-size:27px}.paper input,.paper textarea{width:100%;padding:0 3px;border-radius:0}.paper input{border-bottom:1px solid #cfc799;line-height:38px}.paper textarea{display:block;min-height:96px;line-height:32px;resize:vertical;background:repeating-linear-gradient(transparent 0 31px,#cfc799 31px 32px)}.line{margin:16px 0}.line button{border-radius:4px;padding:7px 13px;font-size:14px}.line button:hover{background:var(--red)}.msg,.empty{border-top:1px dashed #a59e79;padding:16px 0 0;overflow-wrap:anywhere}.msg p{white-space:pre-wrap;margin:4px 0 12px}.msg time{float:right}.row{gap:24px;border-bottom:1px solid var(--rule);padding:20px 0}.row b{color:var(--red)}.row small{margin-left:auto}.row button{text-align:left;font-weight:bold}article,#schedule{max-width:800px;margin:30px auto 100px}article{line-height:1.95;overflow-wrap:anywhere}article h1{font-size:30px}article h2{margin-top:42px}article pre{background:#192e49;color:#fff;padding:18px;overflow:auto;line-height:1.6}article table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:8px;border:1px solid var(--rule)}article a{color:var(--red)}#status:not(:empty){position:fixed;bottom:10px;padding:12px;background:#902920;color:white} [hidden]{display:none!important}
 @media(max-width:840px){#board{grid-template-columns:1fr;gap:34px}.bar{gap:20px}nav{gap:10px}.paper{transform:none}.row{gap:8px;flex-wrap:wrap}}
 @media(max-width:600px){.bar{height:60px;gap:0;justify-content:space-between}.bar strong{font-size:16px;gap:3px}.bar b{font-size:26px}nav{font-size:14px;gap:3px}.bar small{display:none}.banner{padding:25px 0 20px}.mono{font-size:11px}h1{font-size:clamp(24px,6.7vw,38px)}#art{position:absolute;right:0;top:23px;width:36%}.jump>*{font-size:13px}.jump #read{margin-left:2px}#groups button{padding:6px 9px}#count{font-size:12px}.task{gap:10px}.task a{font-size:15px}.hint{padding:7px 0 7px 5px}#board{padding-top:22px}.row small{width:100%;margin-left:55px}}
+.identity{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:16px;flex-wrap:wrap;font-weight:650}
+.identity select,#guest,.who{border:1px solid #9a9f9e;padding:5px 8px;border-radius:4px;max-width:100%;font-size:15px}
+#guest{width:140px}#connection{margin-left:auto;font-weight:400}
+#groups{flex-wrap:wrap}#groups button{font-size:14px;padding:6px 10px}#count{white-space:nowrap}
+#rank{margin-bottom:40px}#rank h2{margin:0;border-bottom:2px solid;padding-bottom:8px}
+.score{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--rule);padding:10px 0}
+.score b{font:700 15px monospace;color:var(--red)}.score em{font:600 14px monospace}#rank small{display:block;margin-top:9px}
+.open{margin-left:auto;white-space:nowrap;font-size:14px;color:var(--red);padding:7px 0 7px 6px}
+.thread{padding:12px 15px;background:#f0eddf;border-bottom:1px solid var(--rule)}
+.thread textarea{width:100%;display:block;border:1px solid #b4b6b5;border-radius:4px;background:#fffdf6;padding:10px;min-height:72px;resize:vertical}
+.thread .line{margin:8px 0;gap:6px;flex-wrap:wrap}.thread button{white-space:nowrap}.thread p,.msg p{overflow-wrap:anywhere}
+.solved{font-size:12px;color:#386451;display:block;margin-top:3px}
+#messages,.thread .comments{max-height:430px;overflow:auto}
+#author{margin-bottom:8px}#author .who{max-width:85%}
+.task input:disabled{opacity:.5;cursor:default}.task input:not(:disabled){border-color:#192e49}
+#status{z-index:5}.paper{transform:none}
+@media(max-width:620px){.top{align-items:flex-start;gap:8px;flex-direction:column}.identity{gap:6px}#connection{font-size:12px}#groups button{padding:6px}.task{gap:7px}.task a{overflow-wrap:anywhere}.open{font-size:13px}.thread{padding:10px}.who{font-size:14px}.bar small{display:none}}
+.top{flex-wrap:wrap;gap:10px}#groups{gap:3px}#count{font-size:13px}.task .solved:empty{display:none}.who{max-width:100%}
 </style>
-<header><div class="wrap bar"><strong><b aria-hidden="true">✳</b> 寒假練習簿</strong><nav><button data-tab="0">練習題</button><button data-tab="1">講義</button><button data-tab="2">課表</button></nav><small id="mode">本機版</small></div></header>
+<header><div class="wrap bar"><strong><b aria-hidden="true">✳</b> 寒假練習簿</strong><nav><button data-tab="0">練習題</button><button data-tab="1">講義</button><button data-tab="2">課表</button></nav><small id="mode">連線中</small></div></header>
 <main class="wrap"><section class="banner"><div><div class="mono" id="over"></div><h1 id="title"></h1><div class="jump"><button id="prev" aria-label="上一週">←</button><select aria-label="選擇週次" id="week"></select><button id="next" aria-label="下一週">→</button><button id="read">讀講義 ↗</button></div></div>
 <svg id="art" viewBox="0 0 156 66" shape-rendering="crispEdges" aria-hidden="true"></svg></section>
-<section id="board"><div><div class="top"><div id="groups"></div><span id="count"></span></div><div id="tasks"></div><p class="foot" id="note"></p></div>
-<aside><div class="paper"><div class="pin"></div><h2>下課留言板 <span>✎</span></h2>
-<form id="form"><input id="nick" placeholder="怎麼稱呼你？" aria-label="暱稱" maxlength="16" required><textarea id="body" placeholder="哪題卡住了？或是想揪晚餐…" aria-label="留言" maxlength="300" required></textarea><div class="line"><small id="visibility"></small><button type="submit">貼上留言 ↑</button></div></form><div id="messages"></div></div></aside></section>
+<section id="board"><div><div class="identity"><label for="person">我是</label> <select id="person"></select> <input id="guest" maxlength="20" placeholder="你的暱稱" aria-label="其他暱稱" hidden><small id="connection" role="status"></small></div><div class="top"><div id="groups"></div><span id="count"></span></div><div id="tasks"></div><p class="foot" id="note"></p></div>
+<aside><section id="rank"><h2>本週排行榜</h2><div id="scores"></div><small>共同題＋個人分配題，同分並列。</small></section><div class="paper"><div class="pin"></div><h2>下課留言板 <span>✎</span></h2>
+<form id="form"><div id="author"></div><textarea id="body" placeholder="哪題卡住了？或是想揪晚餐…" aria-label="留言" maxlength="300" required></textarea><div class="line"><small id="visibility"></small><button type="submit">貼上留言 ↑</button></div></form><div id="messages"></div></div></aside></section>
 <article hidden></article><section id="schedule" hidden></section><p role="status" id="status"></p></main>
-<script>const weeks=[{"date": "", "title": "C++ 基礎語法", "article": "<h1 id=\"寒假競程班-w1從-python-到-c寫出第一個-ac\">寒假競程班 W1｜從 Python 到 C++，寫出第一個 AC<\/h1>\n<p><strong>今天的挑戰<\/strong>　比賽打完了，你手上只有逐回合的勝負紀錄。最長連勝幾回合？如果紀錄只能讀一次，你需要記住什麼？<\/p>\n<p>輸入第一個整數 n（1 到 100000），接著有 n 個整數。1 代表贏，0 代表輸。只輸出最長連勝的長度。<\/p>\n<pre class=\"text\"><code>8\n1 1 0 1 1 1 0 1<\/code><\/pre>\n<p>答案是 3。現在把最後一個 0 改成 1，答案是多少？先用紙筆算，等下再用程式驗證。<\/p>\n<h2 id=\"01-先跑通一次\">01　先跑通一次<\/h2>\n<p>這六週會從 C++、排序、STL，走到前綴和、二分搜尋、遞迴和動態規劃。從下週起，每次先由大家講上週的題目，再學新主題。今天先完成一次「讀題 → 寫程式 → 自測 → 送出」。<\/p>\n<ol type=\"1\">\n<li>在 <a href=\"https://codeforces.com/register\">Codeforces<\/a> 和 <a href=\"https://cses.fi/register/\">CSES<\/a> 建立帳號。這週作業都在 Codeforces，先確認能開 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158\">Assiut Sheet 1<\/a> 的練習題並看到提交入口。<\/li>\n<li>開啟 C++ 主控台專案，將下面程式存成 <code>main.cpp<\/code>。在 IDE 選 Build and Run。用終端機的同學可在檔案所在目錄執行 <code>g++ -std=c++17 -Wall -Wextra main.cpp -o main<\/code>，再執行 <code>./main<\/code>（Windows PowerShell 用 <code>.\\main.exe<\/code>）。<\/li>\n<li>輸入 <code>8 3<\/code>，按 Enter。試試把兩個數字分兩行輸入，結果會變嗎？<\/li>\n<\/ol>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    long long x, y;\n    cin &gt;&gt; x &gt;&gt; y;\n    cout &lt;&lt; x + y &lt;&lt; &#39;\\n&#39;;\n    return 0;\n}<\/code><\/pre>\n<table>\n<thead>\n<tr>\n<th>你會的 Python<\/th>\n<th>這週用的 C++<\/th>\n<th>要注意什麼<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>x, y = map(int, input().split())<\/code><\/td>\n<td><code>long long x, y; cin &gt;&gt; x &gt;&gt; y;<\/code><\/td>\n<td>先宣告，讀數字時會跳過空白與換行<\/td>\n<\/tr>\n<tr>\n<td><code>print(x, y)<\/code><\/td>\n<td><code>cout &lt;&lt; x &lt;&lt; ' ' &lt;&lt; y &lt;&lt; '\\n';<\/code><\/td>\n<td>空格和換行自己加<\/td>\n<\/tr>\n<tr>\n<td><code>if x == y:<\/code><\/td>\n<td><code>if (x == y) { ... }<\/code><\/td>\n<td>大括號決定範圍，縮排幫人讀懂<\/td>\n<\/tr>\n<tr>\n<td><code>and, or, not<\/code><\/td>\n<td><code>&amp;&amp;<\/code>、<code>||<\/code>、<code>!<\/code><\/td>\n<td>比較用雙等號，指定值用單等號<\/td>\n<\/tr>\n<tr>\n<td><code>for i in range(n):<\/code><\/td>\n<td><code>for (int i = 0; i &lt; n; ++i)<\/code><\/td>\n<td>最後一次的 i 是 n−1<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><code>#include &lt;iostream&gt;<\/code> 提供輸入輸出工具。程式從 <code>main<\/code> 開始，<code>using namespace std;<\/code> 讓這份短程式可以直接寫 <code>cin<\/code> 和 <code>cout<\/code>。一般敘述以分號結尾。<\/p>\n<h3 id=\"第一次送出1c--simple-calculator\">第一次送出｜<a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">1C · Simple Calculator<\/a><\/h3>\n<p>把剛才的程式改成題目要求的三行算式。輸入 <code>8 3<\/code> 應得到<\/p>\n<pre class=\"text\"><code>8 + 3 = 11\n8 * 3 = 24\n8 - 3 = 5<\/code><\/pre>\n<p>第一行可以寫成 <code>cout &lt;&lt; x &lt;&lt; \" + \" &lt;&lt; y &lt;&lt; \" = \" &lt;&lt; x + y &lt;&lt; '\\n';<\/code>。另外兩行自己補上。再測 <code>100000 100000<\/code>，乘積是多少？<\/p>\n<p>在該題選 Submit，確認題號與 C++ 語言，貼上完整程式或上傳原始碼。只輸出題目要求的內容，拿掉「請輸入」之類的提示。<\/p>\n<table>\n<thead>\n<tr>\n<th>結果<\/th>\n<th>先做哪件事<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>CE 編譯失敗<\/td>\n<td>從第一個錯誤看起，也檢查上一行的分號<\/td>\n<\/tr>\n<tr>\n<td>WA 答案錯誤<\/td>\n<td>對照輸出格式，再試相等、最小、最大輸入<\/td>\n<\/tr>\n<tr>\n<td>RE 執行錯誤<\/td>\n<td>檢查除數是否可能為零等不合法操作<\/td>\n<\/tr>\n<tr>\n<td>TLE 超時<\/td>\n<td>手算會跑幾次，檢查迴圈有沒有前進<\/td>\n<\/tr>\n<tr>\n<td>AC 通過<\/td>\n<td>留下你最有用的一組測資，準備下週講題<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<h2 id=\"02-數學式搬進-c-會發生什麼\">02　數學式搬進 C++ 會發生什麼？<\/h2>\n<p><strong>先預測，再上機。<\/strong> 若 <code>int a = 100000;<\/code>，下面哪些寫法能保證在常見的 32 位元 int 環境下算對？<\/p>\n<ul>\n<li><code>long long p = a * a;<\/code><\/li>\n<li><code>long long q = 1LL * a * a;<\/code><\/li>\n<\/ul>\n<p>答案是第二個。第一個先用 int 做乘法，結果超過上限 2147483647，發生有號整數溢位，行為未定義。第二個從第一次乘法就使用 long long。也可以一開始就把 a 宣告成 long long。<\/p>\n<table>\n<thead>\n<tr>\n<th>型別<\/th>\n<th>常見用途<\/th>\n<th>例子<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>int<\/td>\n<td>次數、索引<\/td>\n<td><code>int n = 8;<\/code><\/td>\n<\/tr>\n<tr>\n<td>long long<\/td>\n<td>大整數、總和、乘積<\/td>\n<td><code>long long total = 0;<\/code><\/td>\n<\/tr>\n<tr>\n<td>double<\/td>\n<td>有小數的近似值<\/td>\n<td><code>double avg = 7.0 / 2;<\/code><\/td>\n<\/tr>\n<tr>\n<td>char<\/td>\n<td>單一字元<\/td>\n<td><code>char op = '+';<\/code><\/td>\n<\/tr>\n<tr>\n<td>bool<\/td>\n<td>條件真假<\/td>\n<td><code>bool win = true;<\/code><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>整數相除會朝零截斷。試著填完最後一欄。<\/p>\n<table>\n<thead>\n<tr>\n<th>算式<\/th>\n<th style=\"text-align: right;\">C++<\/th>\n<th>Python 對照<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>7 / 2<\/code><\/td>\n<td style=\"text-align: right;\">3<\/td>\n<td><code>7 // 2<\/code><\/td>\n<\/tr>\n<tr>\n<td><code>-7 / 2<\/code><\/td>\n<td style=\"text-align: right;\">−3<\/td>\n<td><code>-7 // 2<\/code> 得多少？<\/td>\n<\/tr>\n<tr>\n<td><code>-7 % 2<\/code><\/td>\n<td style=\"text-align: right;\">−1<\/td>\n<td><code>-7 % 2<\/code> 得多少？<\/td>\n<\/tr>\n<tr>\n<td><code>7.0 / 2<\/code><\/td>\n<td style=\"text-align: right;\">3.5<\/td>\n<td><code>7 / 2<\/code><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>隨堂題<\/strong>　要判斷負數是不是奇數，<code>x % 2 == 1<\/code> 和 <code>x % 2 != 0<\/code> 哪個可靠？用 −3 驗證。<\/p>\n<h2 id=\"03-條件與輸入\">03　條件與輸入<\/h2>\n<p>輸入一個字元，數字輸出 1，其他輸出 0。注意字元 <code>'7'<\/code> 和整數 <code>7<\/code> 的差別。<\/p>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    char c;\n    cin &gt;&gt; c;\n    if (&#39;0&#39; &lt;= c &amp;&amp; c &lt;= &#39;9&#39;) {\n        cout &lt;&lt; 1 &lt;&lt; &#39;\\n&#39;;\n    } else {\n        cout &lt;&lt; 0 &lt;&lt; &#39;\\n&#39;;\n    }\n}<\/code><\/pre>\n<p>Python 可以寫連鎖比較。C++ 的 <code>0 &lt;= x &lt;= 10<\/code> 會先算出 true 或 false，再拿 1 或 0 跟 10 比。請找一個讓它判錯的 x。<\/p>\n<p>若輸入是 <code>3 + 5<\/code>，可以宣告 <code>int a, b; char op;<\/code>，再用 <code>cin &gt;&gt; a &gt;&gt; op &gt;&gt; b;<\/code>。要區分三種情況，可在 if 與 else 之間加入 <code>else if (op == '-') { ... }<\/code>。<\/p>\n<h2 id=\"04-何時停止讀取\">04　何時停止讀取？<\/h2>\n<p><strong>已知筆數<\/strong>　讀 n 場，每場只看一次。請先寫一個 for 迴圈，輸出總共贏了幾場。<\/p>\n<p><strong>遇到指定值停止<\/strong>　下面改用 −1 表示紀錄結束。輸入 <code>1 0 1 -1 1<\/code> 只算前兩場勝利。<\/p>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    int x, wins = 0;\n    while (cin &gt;&gt; x) {\n        if (x == -1) {\n            break;\n        }\n        if (x == 1) {\n            ++wins;\n        }\n    }\n    cout &lt;&lt; wins &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p><code>while (cin &gt;&gt; x)<\/code> 每輪先嘗試讀一個值，讀不到就停止。<code>break<\/code> 會跳出最內層迴圈。若題目有 T 筆獨立測資，外層跑 T 次，內層處理一筆，記得每次重新設定計數器。<\/p>\n<h2 id=\"05-回到開場最長連勝\">05　回到開場｜最長連勝<\/h2>\n<p>總勝場相同的兩份紀錄 <code>1 1 0 0<\/code> 和 <code>1 0 1 0<\/code>，答案一樣嗎？<\/p>\n<p>先填表，想清楚「目前」和「曾經」各自代表什麼。<\/p>\n<table>\n<thead>\n<tr>\n<th>讀到的結果<\/th>\n<th style=\"text-align: right;\">起點<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">0<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">0<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>目前連勝<\/td>\n<td style=\"text-align: right;\">0<\/td>\n<td style=\"text-align: right;\">1<\/td>\n<td style=\"text-align: right;\">2<\/td>\n<td style=\"text-align: right;\">0<\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<\/tr>\n<tr>\n<td>歷史最長<\/td>\n<td style=\"text-align: right;\">0<\/td>\n<td style=\"text-align: right;\">1<\/td>\n<td style=\"text-align: right;\">2<\/td>\n<td style=\"text-align: right;\">2<\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>先獨立寫 10 分鐘，再往下對照。<\/strong> 自測全輸、全贏，以及最長連勝出現在最後的情況。<\/p>\n<hr />\n<h3 id=\"參考實作\">參考實作<\/h3>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    int n;\n    cin &gt;&gt; n;\n    int streak = 0, best = 0;\n    for (int i = 0; i &lt; n; ++i) {\n        int x;\n        cin &gt;&gt; x;\n        if (x == 1) {\n            ++streak;\n        } else {\n            streak = 0;\n        }\n        if (streak &gt; best) {\n            best = streak;\n        }\n    }\n    cout &lt;&lt; best &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p>每讀完一場，streak 是以這場結尾的連勝長度。最長的一段要麼早就出現過，要麼剛好在這場結束，所以每輪只要比較舊的 best 和新的 streak。這也解釋了為什麼不用存下所有紀錄。<\/p>\n<p><strong>加練<\/strong>　若還要輸出最長連勝第一次出現的結束場次（從 1 開始，全輸輸出 0），要在哪一行記錄？把 <code>&gt;<\/code> 改成 <code>&gt;=<\/code> 會怎樣？<\/p>\n<h2 id=\"下課前\">下課前<\/h2>\n<p>用一句話解釋「為什麼只在輸掉時更新 best 會錯」，並給出最短反例。接著領取共同題和自己的分組題，下週帶一題來講。<\/p>\n", "tasks": [["共同題", "1G", "Summation from 1 to N", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/G", "最大輸入時，答案有幾位？"], ["共同題", "2C", "Even, Odd, Positive and Negative", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/C", "0 應該算進哪幾類？"], ["共同題", "2D", "Fixed Password", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/D", "第一筆就正確會輸出幾行？"], ["A", "1F", "Digits Summation", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/F", "輸入本身有多大？"], ["A", "1K", "Max and Min", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/K", "三個數都相同呢？"], ["A", "2A", "1 to N", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/A", "N 等於 1 時跑幾次？"], ["A", "2G", "Factorial", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/G", "同時輸入兩筆測資會互相影響嗎？"], ["A", "2H", "One Prime", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/H", "平方數有什麼需要注意？"], ["A", "2Q", "Digits", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/Q", "輸入 0 和 120 各印幾個數字？"], ["B", "1P", "First digit !", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/P", "題目保證有幾位數？"], ["B", "1J", "Multiples", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/J", "兩數交換會改變答案嗎？"], ["B", "2B", "Even Numbers", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/B", "沒有偶數時怎麼辦？"], ["B", "2E", "Max", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/E", "只有一個數時呢？"], ["B", "1W", "Mathematical Expression", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/W", "讀到等號時怎麼處理？"], ["B", "2I", "Palindrome", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/I", "120 反過來第一行印什麼？"], ["C", "1I", "Welcome for you with Conditions", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/I", "相等時走哪個分支？"], ["C", "1R", "Age in Days", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/R", "364 天怎麼拆？"], ["C", "2K", "Divisors", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/K", "1 有幾個正因數？"], ["C", "2L", "GCD", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/L", "兩數互質時會得到什麼？"], ["C", "1M", "Capital or Small or Digit", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/M", "輸出行數都相同嗎？"], ["C", "2N", "Numbers Histogram", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/N", "換行應放在哪一層？"], ["D", "1T", "Sort Numbers", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/T", "怎麼保留原順序？"]]}, {"date": "", "title": "陣列與排序", "article": "", "tasks": []}, {"date": "", "title": "常用 STL", "article": "", "tasks": []}, {"date": "", "title": "基礎演算法", "article": "", "tasks": []}, {"date": "", "title": "動態規劃 I", "article": "", "tasks": []}, {"date": "", "title": "動態規劃 II", "article": "", "tasks": []}];
+<script>const weeks=[{"date": "", "title": "C++ 基礎語法", "article": "<h1 id=\"寒假競程班-w1從-python-到-c寫出第一個-ac\">寒假競程班 W1｜從 Python 到 C++，寫出第一個 AC<\/h1>\n<p><strong>今天的挑戰<\/strong>　比賽打完了，你手上只有逐回合的勝負紀錄。最長連勝幾回合？如果紀錄只能讀一次，你需要記住什麼？<\/p>\n<p>輸入第一個整數 n（1 到 100000），接著有 n 個整數。1 代表贏，0 代表輸。只輸出最長連勝的長度。<\/p>\n<pre class=\"text\"><code>8\n1 1 0 1 1 1 0 1<\/code><\/pre>\n<p>答案是 3。現在把最後一個 0 改成 1，答案是多少？先用紙筆算，等下再用程式驗證。<\/p>\n<h2 id=\"01-先跑通一次\">01　先跑通一次<\/h2>\n<p>這六週會從 C++、排序、STL，走到前綴和、二分搜尋、遞迴和動態規劃。從下週起，每次先由大家講上週的題目，再學新主題。今天先完成一次「讀題 → 寫程式 → 自測 → 送出」。<\/p>\n<ol type=\"1\">\n<li>在 <a href=\"https://codeforces.com/register\">Codeforces<\/a> 和 <a href=\"https://cses.fi/register/\">CSES<\/a> 建立帳號。這週作業都在 Codeforces，先確認能開 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158\">Assiut Sheet 1<\/a> 的練習題並看到提交入口。<\/li>\n<li>開啟 C++ 主控台專案，將下面程式存成 <code>main.cpp<\/code>。在 IDE 選 Build and Run。用終端機的同學可在檔案所在目錄執行 <code>g++ -std=c++17 -Wall -Wextra main.cpp -o main<\/code>，再執行 <code>./main<\/code>（Windows PowerShell 用 <code>.\\main.exe<\/code>）。<\/li>\n<li>輸入 <code>8 3<\/code>，按 Enter。試試把兩個數字分兩行輸入，結果會變嗎？<\/li>\n<\/ol>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    long long x, y;\n    cin &gt;&gt; x &gt;&gt; y;\n    cout &lt;&lt; x + y &lt;&lt; &#39;\\n&#39;;\n    return 0;\n}<\/code><\/pre>\n<table>\n<thead>\n<tr>\n<th>你會的 Python<\/th>\n<th>這週用的 C++<\/th>\n<th>要注意什麼<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>x, y = map(int, input().split())<\/code><\/td>\n<td><code>long long x, y; cin &gt;&gt; x &gt;&gt; y;<\/code><\/td>\n<td>先宣告，讀數字時會跳過空白與換行<\/td>\n<\/tr>\n<tr>\n<td><code>print(x, y)<\/code><\/td>\n<td><code>cout &lt;&lt; x &lt;&lt; ' ' &lt;&lt; y &lt;&lt; '\\n';<\/code><\/td>\n<td>空格和換行自己加<\/td>\n<\/tr>\n<tr>\n<td><code>if x == y:<\/code><\/td>\n<td><code>if (x == y) { ... }<\/code><\/td>\n<td>大括號決定範圍，縮排幫人讀懂<\/td>\n<\/tr>\n<tr>\n<td><code>and, or, not<\/code><\/td>\n<td><code>&amp;&amp;<\/code>、<code>||<\/code>、<code>!<\/code><\/td>\n<td>比較用雙等號，指定值用單等號<\/td>\n<\/tr>\n<tr>\n<td><code>for i in range(n):<\/code><\/td>\n<td><code>for (int i = 0; i &lt; n; ++i)<\/code><\/td>\n<td>最後一次的 i 是 n−1<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><code>#include &lt;iostream&gt;<\/code> 提供輸入輸出工具。程式從 <code>main<\/code> 開始，<code>using namespace std;<\/code> 讓這份短程式可以直接寫 <code>cin<\/code> 和 <code>cout<\/code>。一般敘述以分號結尾。<\/p>\n<h3 id=\"第一次送出1c--simple-calculator\">第一次送出｜<a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">1C · Simple Calculator<\/a><\/h3>\n<p>把剛才的程式改成題目要求的三行算式。輸入 <code>8 3<\/code> 應得到<\/p>\n<pre class=\"text\"><code>8 + 3 = 11\n8 * 3 = 24\n8 - 3 = 5<\/code><\/pre>\n<p>第一行可以寫成 <code>cout &lt;&lt; x &lt;&lt; \" + \" &lt;&lt; y &lt;&lt; \" = \" &lt;&lt; x + y &lt;&lt; '\\n';<\/code>。另外兩行自己補上。再測 <code>100000 100000<\/code>，乘積是多少？<\/p>\n<p>在該題選 Submit，確認題號與 C++ 語言，貼上完整程式或上傳原始碼。只輸出題目要求的內容，拿掉「請輸入」之類的提示。<\/p>\n<table>\n<thead>\n<tr>\n<th>結果<\/th>\n<th>先做哪件事<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>CE 編譯失敗<\/td>\n<td>從第一個錯誤看起，也檢查上一行的分號<\/td>\n<\/tr>\n<tr>\n<td>WA 答案錯誤<\/td>\n<td>對照輸出格式，再試相等、最小、最大輸入<\/td>\n<\/tr>\n<tr>\n<td>RE 執行錯誤<\/td>\n<td>檢查除數是否可能為零等不合法操作<\/td>\n<\/tr>\n<tr>\n<td>TLE 超時<\/td>\n<td>手算會跑幾次，檢查迴圈有沒有前進<\/td>\n<\/tr>\n<tr>\n<td>AC 通過<\/td>\n<td>留下你最有用的一組測資，準備下週講題<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<h2 id=\"02-數學式搬進-c-會發生什麼\">02　數學式搬進 C++ 會發生什麼？<\/h2>\n<p><strong>先預測，再上機。<\/strong> 若 <code>int a = 100000;<\/code>，下面哪些寫法能保證在常見的 32 位元 int 環境下算對？<\/p>\n<ul>\n<li><code>long long p = a * a;<\/code><\/li>\n<li><code>long long q = 1LL * a * a;<\/code><\/li>\n<\/ul>\n<p>答案是第二個。第一個先用 int 做乘法，結果超過上限 2147483647，發生有號整數溢位，行為未定義。第二個從第一次乘法就使用 long long。也可以一開始就把 a 宣告成 long long。<\/p>\n<table>\n<thead>\n<tr>\n<th>型別<\/th>\n<th>常見用途<\/th>\n<th>例子<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>int<\/td>\n<td>次數、索引<\/td>\n<td><code>int n = 8;<\/code><\/td>\n<\/tr>\n<tr>\n<td>long long<\/td>\n<td>大整數、總和、乘積<\/td>\n<td><code>long long total = 0;<\/code><\/td>\n<\/tr>\n<tr>\n<td>double<\/td>\n<td>有小數的近似值<\/td>\n<td><code>double avg = 7.0 / 2;<\/code><\/td>\n<\/tr>\n<tr>\n<td>char<\/td>\n<td>單一字元<\/td>\n<td><code>char op = '+';<\/code><\/td>\n<\/tr>\n<tr>\n<td>bool<\/td>\n<td>條件真假<\/td>\n<td><code>bool win = true;<\/code><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>整數相除會朝零截斷。試著填完最後一欄。<\/p>\n<table>\n<thead>\n<tr>\n<th>算式<\/th>\n<th style=\"text-align: right;\">C++<\/th>\n<th>Python 對照<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>7 / 2<\/code><\/td>\n<td style=\"text-align: right;\">3<\/td>\n<td><code>7 // 2<\/code><\/td>\n<\/tr>\n<tr>\n<td><code>-7 / 2<\/code><\/td>\n<td style=\"text-align: right;\">−3<\/td>\n<td><code>-7 // 2<\/code> 得多少？<\/td>\n<\/tr>\n<tr>\n<td><code>-7 % 2<\/code><\/td>\n<td style=\"text-align: right;\">−1<\/td>\n<td><code>-7 % 2<\/code> 得多少？<\/td>\n<\/tr>\n<tr>\n<td><code>7.0 / 2<\/code><\/td>\n<td style=\"text-align: right;\">3.5<\/td>\n<td><code>7 / 2<\/code><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>隨堂題<\/strong>　要判斷負數是不是奇數，<code>x % 2 == 1<\/code> 和 <code>x % 2 != 0<\/code> 哪個可靠？用 −3 驗證。<\/p>\n<h2 id=\"03-條件與輸入\">03　條件與輸入<\/h2>\n<p>輸入一個字元，數字輸出 1，其他輸出 0。注意字元 <code>'7'<\/code> 和整數 <code>7<\/code> 的差別。<\/p>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    char c;\n    cin &gt;&gt; c;\n    if (&#39;0&#39; &lt;= c &amp;&amp; c &lt;= &#39;9&#39;) {\n        cout &lt;&lt; 1 &lt;&lt; &#39;\\n&#39;;\n    } else {\n        cout &lt;&lt; 0 &lt;&lt; &#39;\\n&#39;;\n    }\n}<\/code><\/pre>\n<p>Python 可以寫連鎖比較。C++ 的 <code>0 &lt;= x &lt;= 10<\/code> 會先算出 true 或 false，再拿 1 或 0 跟 10 比。請找一個讓它判錯的 x。<\/p>\n<p>若輸入是 <code>3 + 5<\/code>，可以宣告 <code>int a, b; char op;<\/code>，再用 <code>cin &gt;&gt; a &gt;&gt; op &gt;&gt; b;<\/code>。要區分三種情況，可在 if 與 else 之間加入 <code>else if (op == '-') { ... }<\/code>。<\/p>\n<h2 id=\"04-何時停止讀取\">04　何時停止讀取？<\/h2>\n<p><strong>已知筆數<\/strong>　讀 n 場，每場只看一次。請先寫一個 for 迴圈，輸出總共贏了幾場。<\/p>\n<p><strong>遇到指定值停止<\/strong>　下面改用 −1 表示紀錄結束。輸入 <code>1 0 1 -1 1<\/code> 只算前兩場勝利。<\/p>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    int x, wins = 0;\n    while (cin &gt;&gt; x) {\n        if (x == -1) {\n            break;\n        }\n        if (x == 1) {\n            ++wins;\n        }\n    }\n    cout &lt;&lt; wins &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p><code>while (cin &gt;&gt; x)<\/code> 每輪先嘗試讀一個值，讀不到就停止。<code>break<\/code> 會跳出最內層迴圈。若題目有 T 筆獨立測資，外層跑 T 次，內層處理一筆，記得每次重新設定計數器。<\/p>\n<h2 id=\"05-回到開場最長連勝\">05　回到開場｜最長連勝<\/h2>\n<p>總勝場相同的兩份紀錄 <code>1 1 0 0<\/code> 和 <code>1 0 1 0<\/code>，答案一樣嗎？<\/p>\n<p>先填表，想清楚「目前」和「曾經」各自代表什麼。<\/p>\n<table>\n<thead>\n<tr>\n<th>讀到的結果<\/th>\n<th style=\"text-align: right;\">起點<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">0<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<th style=\"text-align: right;\">0<\/th>\n<th style=\"text-align: right;\">1<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>目前連勝<\/td>\n<td style=\"text-align: right;\">0<\/td>\n<td style=\"text-align: right;\">1<\/td>\n<td style=\"text-align: right;\">2<\/td>\n<td style=\"text-align: right;\">0<\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<\/tr>\n<tr>\n<td>歷史最長<\/td>\n<td style=\"text-align: right;\">0<\/td>\n<td style=\"text-align: right;\">1<\/td>\n<td style=\"text-align: right;\">2<\/td>\n<td style=\"text-align: right;\">2<\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<td style=\"text-align: right;\"><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>先獨立寫 10 分鐘，再往下對照。<\/strong> 自測全輸、全贏，以及最長連勝出現在最後的情況。<\/p>\n<hr />\n<h3 id=\"參考實作\">參考實作<\/h3>\n<pre class=\"cpp\"><code>#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    int n;\n    cin &gt;&gt; n;\n    int streak = 0, best = 0;\n    for (int i = 0; i &lt; n; ++i) {\n        int x;\n        cin &gt;&gt; x;\n        if (x == 1) {\n            ++streak;\n        } else {\n            streak = 0;\n        }\n        if (streak &gt; best) {\n            best = streak;\n        }\n    }\n    cout &lt;&lt; best &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p>每讀完一場，streak 是以這場結尾的連勝長度。最長的一段要麼早就出現過，要麼剛好在這場結束，所以每輪只要比較舊的 best 和新的 streak。這也解釋了為什麼不用存下所有紀錄。<\/p>\n<p><strong>加練<\/strong>　若還要輸出最長連勝第一次出現的結束場次（從 1 開始，全輸輸出 0），要在哪一行記錄？把 <code>&gt;<\/code> 改成 <code>&gt;=<\/code> 會怎樣？<\/p>\n<h2 id=\"下課前\">下課前<\/h2>\n<p>用一句話解釋「為什麼只在輸掉時更新 best 會錯」，並給出最短反例。接著領取共同題和自己的分組題，下週帶一題來講。<\/p>\n", "tasks": [["共同題", "1G", "Summation from 1 to N", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/G"], ["共同題", "2C", "Even, Odd, Positive and Negative", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/C"], ["共同題", "2D", "Fixed Password", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/D"], ["A", "1F", "Digits Summation", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/F"], ["A", "1K", "Max and Min", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/K"], ["A", "2A", "1 to N", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/A"], ["A", "2G", "Factorial", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/G"], ["A", "2H", "One Prime", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/H"], ["A", "2Q", "Digits", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/Q"], ["B", "1P", "First digit !", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/P"], ["B", "1J", "Multiples", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/J"], ["B", "2B", "Even Numbers", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/B"], ["B", "2E", "Max", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/E"], ["B", "1W", "Mathematical Expression", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/W"], ["B", "2I", "Palindrome", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/I"], ["C", "1I", "Welcome for you with Conditions", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/I"], ["C", "1R", "Age in Days", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/R"], ["C", "2K", "Divisors", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/K"], ["C", "2L", "GCD", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/L"], ["C", "1M", "Capital or Small or Digit", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/M"], ["C", "2N", "Numbers Histogram", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/N"], ["D", "1T", "Sort Numbers", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/T"]]}, {"date": "", "title": "陣列與排序", "article": "", "tasks": []}, {"date": "", "title": "常用 STL", "article": "", "tasks": []}, {"date": "", "title": "基礎演算法", "article": "", "tasks": []}, {"date": "", "title": "動態規劃 I", "article": "", "tasks": []}, {"date": "", "title": "動態規劃 II", "article": "", "tasks": []}];
 const $=s=>document.querySelector(s), groups=['A','B','C','D','全部']
 function draw(){
  const ink='#192e49',red='#df462c',snow='#fffefa',blue='#adced5',gold='#f4ac34'
@@ -37,10 +55,6 @@ function draw(){
  $('#art').innerHTML=svg
 }
 draw()
-const shared=location.protocol.startsWith('http')&&document.querySelector('meta[name=shared]')!==null
-let state={checks:{},notes:[]}, w=0,g='A',tab=0,busy=false,ready=!shared
-const warn=t=>$('#status').textContent=t
-try{if(!shared)state=JSON.parse(localStorage.winterBoard||'null')||state;g=localStorage.winterGroup||'A';$('#nick').value=localStorage.winterName||''}catch{warn('瀏覽器未開放儲存，這次變更不能保留。')}
 const num=i=>String(i+1).padStart(2,'0')
 function el(tag,t,cls){let e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;return e}
 function btn(t,f,cls){let b=el('button',t,cls);b.onclick=f;return b}
@@ -52,89 +66,160 @@ weeks.forEach((week,i)=>{
  row.append(el('b','W'+num(i)),btn(week.title,()=>go(i,0)),el('small',date(i)+' · '+(week.tasks.length?'已開放':'備課中')))
  $('#schedule').append(row)
 })
-$('#mode').textContent=shared?'共用版':'本機版'
-$('#visibility').textContent=shared?'訪客都看得到':'只存在這台裝置'
-function notes(){
- let box=$('#messages');box.replaceChildren()
- let posts=state.notes.filter(m=>m.w===w)
- if(!posts.length)box.append(el('p',shared?'這週還沒人留言，來搶頭香。':'這週還沒有筆記。開啟共用版後，大家就能互相留言。','empty'))
- for(let m of posts){
- let a=el('div','','msg');a.append(el('time',new Date(m.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})),el('strong',m.name),el('p',m.text));box.append(a)
+const names=['bosenda','Jz_Bacon','袁凱立','段祺瑞打斷奇瑞','luke','i.am.t']
+const labels=[...names.slice(0,3),'學長示範','全部']
+const api='https://winter-practice-sync-2027.rayhuang2006.chatgpt.site/api/board?week='
+let w=0,tab=0,person='',filter='全部',active='',ready=false,busy=false,version=0
+let state={checks:[],notes:[]}
+const fields=new Map(),drafts=new Map()
+const warn=t=>$('#status').textContent=t
+const member=()=>names.includes(person)
+const author=()=>person==='其他'?$('#guest').value.trim():person
+function options(select){
+ for(const n of ['選擇名字',...names,'其他'])select.add(new Option(n,n==='選擇名字'?'':n))
+ select.value=person
+ select.onchange=()=>choose(select.value,select.id==="person")
+}
+function choose(n,auto=true){
+ person=n
+ const i=names.indexOf(n)
+ if(auto)filter=i<0?'全部':groups[Math.min(3,i)]
+ $('#person').value=n;$('#guest').hidden=n!=='其他'
+ savePref('winter2027.person',n)
+ if(n==='其他')$('#guest').focus()
+ warn('');tasks();render()
+}
+function selector(){
+ const s=el('select','','who')
+ s.setAttribute('aria-label','留言署名');options(s);return s
+}
+function comments(box,key){
+ const posts=state.notes.filter(m=>m.task===key)
+ box.replaceChildren()
+ if(!posts.length)box.append(el('p',ready?(key?'還沒有人討論這題。':'這週還沒人留言，來搶頭香。'):'等待同步…','empty'))
+ for(const m of posts){
+ const a=el('div','','msg')
+ a.append(el('time',new Date(m.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})),el('strong',m.name),el('p',m.text));box.append(a)
  }
 }
+function attach(form,input,key){
+ const id=w+'/'+key
+ input.value=drafts.get(id)||''
+ input.oninput=()=>drafts.set(id,input.value)
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const text=input.value.trim(),who=author()
+ if(!who||!text){warn('請先選名字並填寫留言。');if(person==='其他')$('#guest').focus();return}
+ if(person==='其他'&&names.includes(who))return warn('請直接在選單選這個名字。')
+ if(await update({who,text,task:key,uid:crypto.randomUUID()})&&drafts.get(id)?.trim()===text){
+ drafts.delete(id)
+ if(w+'/'+key===id){input.value='';if(!key)$('#body').value='';else if(active===key)fields.get(key).input.value=''}
+ }
+ }
+}
+function thread(key){
+ const panel=el('div','','thread'),box=el('div','','comments'),form=el('form',''),input=el('textarea',''),line=el('div','','line')
+ input.placeholder='討論 '+key+'，可以貼測資或程式碼…';input.maxLength=300;input.required=true
+ input.setAttribute('aria-label',key+' 留言')
+ line.append(selector(),el('button','留言 ↑'));form.append(input,line);panel.append(form,box)
+ attach(form,input,key);comments(box,key)
+ return {panel,box,input}
+}
 function tasks(){
- let list=weeks[w].tasks,box=$('#tasks');box.replaceChildren()
- $('#groups').replaceChildren(...groups.map(x=>btn(x,()=>{g=x;savePref('winterGroup',x);tasks()},g===x?'on':'')))
- let total=0,done=0
- if(!list.length)box.append(el('p','這週的題單還在準備中。'))
- for(let group of g==='全部'?groups.slice(0,4):[g]){
- let items=list.filter(t=>t[0]===group||(group!=='D'&&t[0]==='共同題'))
+ const box=$('#tasks');box.replaceChildren();fields.clear()
+ $('#author').replaceChildren(el('span','署名 '),selector())
+ $('#groups').replaceChildren(...groups.map((x,i)=>btn(labels[i],()=>{filter=x;active='';tasks();render()},filter===x?'on':'')))
+ const items=weeks[w].tasks.filter(([type])=>filter==='全部'||type===filter||(type==='共同題'&&filter!=='D'))
  let last=''
- for(let [type,key,name,url,hint] of items){
- if(type!==last)box.append(el('h3',(g==='全部'?group+' ／ ':'')+(type==='共同題'?type:type==='D'?'學長示範':type+' 組練習')+'　·　'+items.filter(t=>t[0]===type).length,'label'))
+ if(!items.length)box.append(el('p','這週的題單還在準備中。'))
+ for(const [type,key,name,url] of items){
+ if(type!==last)box.append(el('h3',(type==='共同題'?type:type==='D'?'學長示範':labels[groups.indexOf(type)]+' 的題目')+'　·　'+items.filter(t=>t[0]===type).length,'label'))
  last=type
- let id=[w,group,key].join('-'),row=el('div','','task'),check=el('input',''),link=el('a',name),tip=el('div',hint,'tip')
- check.type='checkbox';check.checked=!!state.checks[id];check.disabled=!ready||busy;check.setAttribute('aria-label',group+' '+key+' 完成')
- total++;if(check.checked)done++
- check.onchange=()=>commit({id,done:check.checked})
+ const row=el('div','','task'),check=el('input',''),link=el('a',name),wrap=el('div',''),solved=el('span','','solved')
+ check.type='checkbox';check.setAttribute('aria-label',key+' 標記完成')
+ check.onchange=()=>update({who:person,task:key,done:check.checked})
  link.href=url;link.target='_blank';link.rel='noopener noreferrer'
- tip.hidden=true;let b=btn('提示',()=>{tip.hidden=!tip.hidden;b.textContent=tip.hidden?'提示':'收起'},'hint')
- row.append(check,el('span',key,'num'),link,b);box.append(row,tip)
- }}
- $('#count').textContent=total?done+' / '+total+' 完成':''
- $('#note').textContent=total?(shared?'免登入，勾選會同步給全班。請只改自己的題目。':'勾選只保存在目前的瀏覽器。')+(g==='D'?'':' 下週挑一題，帶一組測資來講。'):''
+ const open=btn('',()=>{active=active===key?'':key;tasks();render()},'open')
+ open.setAttribute('aria-expanded',String(active===key))
+ wrap.append(link,solved);row.append(check,el('span',key,'num'),wrap,open);box.append(row)
+ const detail=active===key?thread(key):{}
+ if(detail.panel)box.append(detail.panel)
+ fields.set(key,{check,solved,open,...detail})
+ }
+ $('#note').textContent='勾選與留言全班可見。切換題單不會更換身分。'
+}
+const has=(who,key)=>state.checks.some(m=>m.who===who&&m.task===key)
+function ranking(){
+ return names.slice(0,3).map((who,i)=>{
+ const list=weeks[w].tasks.filter(([t])=>t==='共同題'||t===groups[i])
+ return {who,total:list.length,done:list.filter(([,k])=>has(who,k)).length}
+ }).sort((a,b)=>b.done-a.done)
+}
+function render(){
+ let done=0
+ for(const [k,f] of fields){
+ f.check.disabled=!ready||busy||!member();f.check.checked=has(person,k)
+ if(f.check.checked)done++
+ f.solved.textContent=names.filter(n=>has(n,k)).join('、')
+ f.open.textContent=active===k?'收起':'留言 '+state.notes.filter(m=>m.task===k).length
+ if(f.box)comments(f.box,k)
+ }
+ $('#count').textContent=!person?'先選你的名字':!member()?'訪客留言':ready&&fields.size?'我完成 '+done+' / '+fields.size:''
+ const scores=$('#scores');scores.replaceChildren()
+ let place=0,prev=-1
+ for(const [i,r] of ranking().entries()){
+ if(prev!==r.done)place=i+1
+ prev=r.done
+ const row=el('div','','score')
+ row.append(el('b',ready&&r.total?'#'+place:'—'),el('span',r.who),el('em',ready&&r.total?r.done+' / '+r.total:'—'));scores.append(row)
+ }
+ comments($('#messages'),'')
+ document.querySelectorAll('form button').forEach(b=>b.disabled=busy||!ready)
+}
+function statusText(t){$('#mode').textContent=t;$('#connection').textContent=t}
+async function update(data){
+ if(busy||data&&!ready)return false
+ const revision=++version
+ if(data){busy=true;statusText('送出中…');render()}
+ try{
+ const res=await fetch(api+(w+1),{method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})
+ if(!res.ok)throw Error()
+ const result=await res.json()
+ if(!Array.isArray(result.checks)||!Array.isArray(result.notes))throw Error()
+ if(revision!==version)return !!data
+ const changed=!ready||JSON.stringify(result)!==JSON.stringify(state)
+ state=result;ready=true;statusText('已同步')
+ if(data)warn('')
+ if(changed&&!data)render()
+ return true
+ }catch{
+ if(revision===version){ready=false;statusText('斷線，重連中');if(data)warn('未確認儲存成功，重連後請先查看紀錄。');render()}
+ return false
+ }finally{if(data&&revision===version){busy=false;render()}}
+}
+function resetWeek(){
+ state={checks:[],notes:[]};ready=false;busy=false
+ statusText('連線中');attach($('#form'),$('#body'),'');update()
 }
 function go(i,t){
- w=i;tab=t;$('#week').value=i;$('#prev').disabled=i===0;$('#next').disabled=i===5
+ if(busy&&i!==w){$("#week").value=w;return warn("等這筆儲存完再換週。")}
+ const changed=i!==w; w=i;tab=t;$('#week').value=i;$('#prev').disabled=i===0;$('#next').disabled=i===5
  $('#title').textContent=t===2?'六週課表':weeks[i].title
  $('#over').textContent='中央數學  /  '+(t===2?'WINTER  ·  2027':'WEEK '+num(i)+'   ·   '+date(i))
  $('#read').textContent=t===1?'回題單 ↗':'讀講義 ↗';$('.jump').hidden=t===2
  document.querySelectorAll('nav button').forEach((b,j)=>b.className=j===t?'on':'')
  $('#board').hidden=t!==0;$('article').hidden=t!==1;$('#schedule').hidden=t!==2
  $('article').innerHTML=weeks[i].article||'<p>這週的講義還在準備中。</p>'
- tasks();notes()
+ if(changed){active="";resetWeek()}
+ tasks();render()
 }
 document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>go(w,j))
 $('#week').onchange=e=>go(+e.target.value,tab);$('#prev').onclick=()=>go(w-1,tab);$('#next').onclick=()=>go(w+1,tab);$('#read').onclick=()=>go(w,tab===1?0:1)
-async function sync(data){
- const res=await fetch('/api/board',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
- if(!res.ok)throw Error()
- return res.json()
-}
-async function commit(data){
- if(busy||!ready)return false
- busy=true;$('#form button').disabled=true;tasks()
- try{
- let s=structuredClone(state)
- if(shared)s=await sync(data)
- else{
- if(data.id)s.checks[data.id]=data.done
- else s.notes.unshift({...data,at:Date.now()})
- localStorage.winterBoard=JSON.stringify(s)
- }
- state=s;warn('');notes();return true
- }catch{warn('未能儲存，請檢查連線或瀏覽器設定後重試。');return false}
- finally{busy=false;$('#form button').disabled=false;tasks()}
-}
-$('#form').onsubmit=async e=>{
- e.preventDefault()
- let name=$('#nick').value.trim(),text=$('#body').value.trim()
- if(!name||!text)return warn('請填暱稱和留言。')
- savePref('winterName',name)
- if(await commit({w,name,text})&&$('#body').value.trim()===text)$('#body').value=''
-}
-go(0,0)
-if(shared){
- let version=0
- async function refresh(){
- if(busy||document.hidden)return
- const n=++version
- try{let s=await sync();if(n!==version||busy)return
- if(!ready||JSON.stringify(state)!==JSON.stringify(s)){state=s;ready=true;tasks();notes()}
- if($('#status').textContent.startsWith('正在重連'))warn('')
- }catch{warn('正在重連共用版…')}
- }
- const send=commit;commit=data=>{version++;return send(data)}
- refresh();setInterval(refresh,10000)
-}
+options($('#person'))
+let saved=''
+try{saved=localStorage.getItem('winter2027.person')||''}catch{}
+$('#visibility').textContent='留言公開可見'
+choose(names.includes(saved)?saved:'')
+go(0,0);resetWeek()
+setInterval(()=>{if(!document.hidden&&!busy&&tab===0)update()},10000)
 </script></html>

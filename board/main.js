@@ -23,10 +23,6 @@ function draw(){
  $('#art').innerHTML=svg
 }
 draw()
-const shared=location.protocol.startsWith('http')&&document.querySelector('meta[name=shared]')!==null
-let state={checks:{},notes:[]}, w=0,g='A',tab=0,busy=false,ready=!shared
-const warn=t=>$('#status').textContent=t
-try{if(!shared)state=JSON.parse(localStorage.winterBoard||'null')||state;g=localStorage.winterGroup||'A';$('#nick').value=localStorage.winterName||''}catch{warn('瀏覽器未開放儲存，這次變更不能保留。')}
 const num=i=>String(i+1).padStart(2,'0')
 function el(tag,t,cls){let e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;return e}
 function btn(t,f,cls){let b=el('button',t,cls);b.onclick=f;return b}
@@ -38,88 +34,159 @@ weeks.forEach((week,i)=>{
  row.append(el('b','W'+num(i)),btn(week.title,()=>go(i,0)),el('small',date(i)+' · '+(week.tasks.length?'已開放':'備課中')))
  $('#schedule').append(row)
 })
-$('#mode').textContent=shared?'共用版':'本機版'
-$('#visibility').textContent=shared?'訪客都看得到':'只存在這台裝置'
-function notes(){
- let box=$('#messages');box.replaceChildren()
- let posts=state.notes.filter(m=>m.w===w)
- if(!posts.length)box.append(el('p',shared?'這週還沒人留言，來搶頭香。':'這週還沒有筆記。開啟共用版後，大家就能互相留言。','empty'))
- for(let m of posts){
- let a=el('div','','msg');a.append(el('time',new Date(m.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})),el('strong',m.name),el('p',m.text));box.append(a)
+const names=['bosenda','Jz_Bacon','袁凱立','段祺瑞打斷奇瑞','luke','i.am.t']
+const labels=[...names.slice(0,3),'學長示範','全部']
+const api='https://winter-practice-sync-2027.rayhuang2006.chatgpt.site/api/board?week='
+let w=0,tab=0,person='',filter='全部',active='',ready=false,busy=false,version=0
+let state={checks:[],notes:[]}
+const fields=new Map(),drafts=new Map()
+const warn=t=>$('#status').textContent=t
+const member=()=>names.includes(person)
+const author=()=>person==='其他'?$('#guest').value.trim():person
+function options(select){
+ for(const n of ['選擇名字',...names,'其他'])select.add(new Option(n,n==='選擇名字'?'':n))
+ select.value=person
+ select.onchange=()=>choose(select.value,select.id==="person")
+}
+function choose(n,auto=true){
+ person=n
+ const i=names.indexOf(n)
+ if(auto)filter=i<0?'全部':groups[Math.min(3,i)]
+ $('#person').value=n;$('#guest').hidden=n!=='其他'
+ savePref('winter2027.person',n)
+ if(n==='其他')$('#guest').focus()
+ warn('');tasks();render()
+}
+function selector(){
+ const s=el('select','','who')
+ s.setAttribute('aria-label','留言署名');options(s);return s
+}
+function comments(box,key){
+ const posts=state.notes.filter(m=>m.task===key)
+ box.replaceChildren()
+ if(!posts.length)box.append(el('p',ready?(key?'還沒有人討論這題。':'這週還沒人留言，來搶頭香。'):'等待同步…','empty'))
+ for(const m of posts){
+ const a=el('div','','msg')
+ a.append(el('time',new Date(m.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})),el('strong',m.name),el('p',m.text));box.append(a)
  }
 }
+function attach(form,input,key){
+ const id=w+'/'+key
+ input.value=drafts.get(id)||''
+ input.oninput=()=>drafts.set(id,input.value)
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const text=input.value.trim(),who=author()
+ if(!who||!text){warn('請先選名字並填寫留言。');if(person==='其他')$('#guest').focus();return}
+ if(person==='其他'&&names.includes(who))return warn('請直接在選單選這個名字。')
+ if(await update({who,text,task:key,uid:crypto.randomUUID()})&&drafts.get(id)?.trim()===text){
+ drafts.delete(id)
+ if(w+'/'+key===id){input.value='';if(!key)$('#body').value='';else if(active===key)fields.get(key).input.value=''}
+ }
+ }
+}
+function thread(key){
+ const panel=el('div','','thread'),box=el('div','','comments'),form=el('form',''),input=el('textarea',''),line=el('div','','line')
+ input.placeholder='討論 '+key+'，可以貼測資或程式碼…';input.maxLength=300;input.required=true
+ input.setAttribute('aria-label',key+' 留言')
+ line.append(selector(),el('button','留言 ↑'));form.append(input,line);panel.append(form,box)
+ attach(form,input,key);comments(box,key)
+ return {panel,box,input}
+}
 function tasks(){
- let list=weeks[w].tasks,box=$('#tasks');box.replaceChildren()
- $('#groups').replaceChildren(...groups.map(x=>btn(x,()=>{g=x;savePref('winterGroup',x);tasks()},g===x?'on':'')))
- let total=0,done=0
- if(!list.length)box.append(el('p','這週的題單還在準備中。'))
- for(let group of g==='全部'?groups.slice(0,4):[g]){
- let items=list.filter(t=>t[0]===group||(group!=='D'&&t[0]==='共同題'))
+ const box=$('#tasks');box.replaceChildren();fields.clear()
+ $('#author').replaceChildren(el('span','署名 '),selector())
+ $('#groups').replaceChildren(...groups.map((x,i)=>btn(labels[i],()=>{filter=x;active='';tasks();render()},filter===x?'on':'')))
+ const items=weeks[w].tasks.filter(([type])=>filter==='全部'||type===filter||(type==='共同題'&&filter!=='D'))
  let last=''
- for(let [type,key,name,url,hint] of items){
- if(type!==last)box.append(el('h3',(g==='全部'?group+' ／ ':'')+(type==='共同題'?type:type==='D'?'學長示範':type+' 組練習')+'　·　'+items.filter(t=>t[0]===type).length,'label'))
+ if(!items.length)box.append(el('p','這週的題單還在準備中。'))
+ for(const [type,key,name,url] of items){
+ if(type!==last)box.append(el('h3',(type==='共同題'?type:type==='D'?'學長示範':labels[groups.indexOf(type)]+' 的題目')+'　·　'+items.filter(t=>t[0]===type).length,'label'))
  last=type
- let id=[w,group,key].join('-'),row=el('div','','task'),check=el('input',''),link=el('a',name),tip=el('div',hint,'tip')
- check.type='checkbox';check.checked=!!state.checks[id];check.disabled=!ready||busy;check.setAttribute('aria-label',group+' '+key+' 完成')
- total++;if(check.checked)done++
- check.onchange=()=>commit({id,done:check.checked})
+ const row=el('div','','task'),check=el('input',''),link=el('a',name),wrap=el('div',''),solved=el('span','','solved')
+ check.type='checkbox';check.setAttribute('aria-label',key+' 標記完成')
+ check.onchange=()=>update({who:person,task:key,done:check.checked})
  link.href=url;link.target='_blank';link.rel='noopener noreferrer'
- tip.hidden=true;let b=btn('提示',()=>{tip.hidden=!tip.hidden;b.textContent=tip.hidden?'提示':'收起'},'hint')
- row.append(check,el('span',key,'num'),link,b);box.append(row,tip)
- }}
- $('#count').textContent=total?done+' / '+total+' 完成':''
- $('#note').textContent=total?(shared?'免登入，勾選會同步給全班。請只改自己的題目。':'勾選只保存在目前的瀏覽器。')+(g==='D'?'':' 下週挑一題，帶一組測資來講。'):''
+ const open=btn('',()=>{active=active===key?'':key;tasks();render()},'open')
+ open.setAttribute('aria-expanded',String(active===key))
+ wrap.append(link,solved);row.append(check,el('span',key,'num'),wrap,open);box.append(row)
+ const detail=active===key?thread(key):{}
+ if(detail.panel)box.append(detail.panel)
+ fields.set(key,{check,solved,open,...detail})
+ }
+ $('#note').textContent='勾選與留言全班可見。切換題單不會更換身分。'
+}
+const has=(who,key)=>state.checks.some(m=>m.who===who&&m.task===key)
+function ranking(){
+ return names.slice(0,3).map((who,i)=>{
+ const list=weeks[w].tasks.filter(([t])=>t==='共同題'||t===groups[i])
+ return {who,total:list.length,done:list.filter(([,k])=>has(who,k)).length}
+ }).sort((a,b)=>b.done-a.done)
+}
+function render(){
+ let done=0
+ for(const [k,f] of fields){
+ f.check.disabled=!ready||busy||!member();f.check.checked=has(person,k)
+ if(f.check.checked)done++
+ f.solved.textContent=names.filter(n=>has(n,k)).join('、')
+ f.open.textContent=active===k?'收起':'留言 '+state.notes.filter(m=>m.task===k).length
+ if(f.box)comments(f.box,k)
+ }
+ $('#count').textContent=!person?'先選你的名字':!member()?'訪客留言':ready&&fields.size?'我完成 '+done+' / '+fields.size:''
+ const scores=$('#scores');scores.replaceChildren()
+ let place=0,prev=-1
+ for(const [i,r] of ranking().entries()){
+ if(prev!==r.done)place=i+1
+ prev=r.done
+ const row=el('div','','score')
+ row.append(el('b',ready&&r.total?'#'+place:'—'),el('span',r.who),el('em',ready&&r.total?r.done+' / '+r.total:'—'));scores.append(row)
+ }
+ comments($('#messages'),'')
+ document.querySelectorAll('form button').forEach(b=>b.disabled=busy||!ready)
+}
+function statusText(t){$('#mode').textContent=t;$('#connection').textContent=t}
+async function update(data){
+ if(busy||data&&!ready)return false
+ const revision=++version
+ if(data){busy=true;statusText('送出中…');render()}
+ try{
+ const res=await fetch(api+(w+1),{method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})
+ if(!res.ok)throw Error()
+ const result=await res.json()
+ if(!Array.isArray(result.checks)||!Array.isArray(result.notes))throw Error()
+ if(revision!==version)return !!data
+ const changed=!ready||JSON.stringify(result)!==JSON.stringify(state)
+ state=result;ready=true;statusText('已同步')
+ if(data)warn('')
+ if(changed&&!data)render()
+ return true
+ }catch{
+ if(revision===version){ready=false;statusText('斷線，重連中');if(data)warn('未確認儲存成功，重連後請先查看紀錄。');render()}
+ return false
+ }finally{if(data&&revision===version){busy=false;render()}}
+}
+function resetWeek(){
+ state={checks:[],notes:[]};ready=false;busy=false
+ statusText('連線中');attach($('#form'),$('#body'),'');update()
 }
 function go(i,t){
- w=i;tab=t;$('#week').value=i;$('#prev').disabled=i===0;$('#next').disabled=i===5
+ if(busy&&i!==w){$("#week").value=w;return warn("等這筆儲存完再換週。")}
+ const changed=i!==w; w=i;tab=t;$('#week').value=i;$('#prev').disabled=i===0;$('#next').disabled=i===5
  $('#title').textContent=t===2?'六週課表':weeks[i].title
  $('#over').textContent='中央數學  /  '+(t===2?'WINTER  ·  2027':'WEEK '+num(i)+'   ·   '+date(i))
  $('#read').textContent=t===1?'回題單 ↗':'讀講義 ↗';$('.jump').hidden=t===2
  document.querySelectorAll('nav button').forEach((b,j)=>b.className=j===t?'on':'')
  $('#board').hidden=t!==0;$('article').hidden=t!==1;$('#schedule').hidden=t!==2
  $('article').innerHTML=weeks[i].article||'<p>這週的講義還在準備中。</p>'
- tasks();notes()
+ if(changed){active="";resetWeek()}
+ tasks();render()
 }
 document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>go(w,j))
 $('#week').onchange=e=>go(+e.target.value,tab);$('#prev').onclick=()=>go(w-1,tab);$('#next').onclick=()=>go(w+1,tab);$('#read').onclick=()=>go(w,tab===1?0:1)
-async function sync(data){
- const res=await fetch('/api/board',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
- if(!res.ok)throw Error()
- return res.json()
-}
-async function commit(data){
- if(busy||!ready)return false
- busy=true;$('#form button').disabled=true;tasks()
- try{
- let s=structuredClone(state)
- if(shared)s=await sync(data)
- else{
- if(data.id)s.checks[data.id]=data.done
- else s.notes.unshift({...data,at:Date.now()})
- localStorage.winterBoard=JSON.stringify(s)
- }
- state=s;warn('');notes();return true
- }catch{warn('未能儲存，請檢查連線或瀏覽器設定後重試。');return false}
- finally{busy=false;$('#form button').disabled=false;tasks()}
-}
-$('#form').onsubmit=async e=>{
- e.preventDefault()
- let name=$('#nick').value.trim(),text=$('#body').value.trim()
- if(!name||!text)return warn('請填暱稱和留言。')
- savePref('winterName',name)
- if(await commit({w,name,text})&&$('#body').value.trim()===text)$('#body').value=''
-}
-go(0,0)
-if(shared){
- let version=0
- async function refresh(){
- if(busy||document.hidden)return
- const n=++version
- try{let s=await sync();if(n!==version||busy)return
- if(!ready||JSON.stringify(state)!==JSON.stringify(s)){state=s;ready=true;tasks();notes()}
- if($('#status').textContent.startsWith('正在重連'))warn('')
- }catch{warn('正在重連共用版…')}
- }
- const send=commit;commit=data=>{version++;return send(data)}
- refresh();setInterval(refresh,10000)
-}
+options($('#person'))
+let saved=''
+try{saved=localStorage.getItem('winter2027.person')||''}catch{}
+$('#visibility').textContent='留言公開可見'
+choose(names.includes(saved)?saved:'')
+go(0,0);resetWeek()
+setInterval(()=>{if(!document.hidden&&!busy&&tab===0)update()},10000)

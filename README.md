@@ -1,26 +1,25 @@
 # 寒假練習簿
 
-[課程網站](https://rayhuang2006.github.io/2027-winter-practice/) · [第一週講義](week01/01-lesson.md) · [分組題單](week01/02-practice.md)
+[開啟練習簿](https://rayhuang2006.github.io/2027-winter-practice/) · [第一週講義](week01/01-lesson.md)
 
-選 A、B、C 其中一組就有共同題和自己的題目。D 是學長示範。點題名開 Codeforces，做完自行打勾。GitHub Pages 上的勾選和筆記只保存在目前瀏覽器。每週挑一題帶著測資來講。
+每人先選自己的名字。A 是 bosenda，B 是 Jz_Bacon，C 是袁凱立。三個人各寫共同 3 題和個人 6 題。排行榜只算自己的指定題，同分並列。切換題單可以加練，額外完成會顯示在各題下方。學長可以選段祺瑞打斷奇瑞、luke 或 i.am.t。「其他」可自填留言署名。
 
-## 更新課程
+留言板按週分開，逐題討論依週次與題號分開。進度與留言公開，選名不驗證身分，請只勾自己的進度，不要填個資。頁面每 10 秒讀取更新。舊版本機資料不會自動公開。
 
-在對應的 week01 至 week06 資料夾編輯 01-lesson.md 和 02-practice.md。題單格式沿用第一週，題號同一週內不可重複。日期填在 board/dates.json 的六個欄位。教師筆記請留在本機。
+## 更新
 
-使用 Python 3、Pandoc 和 Node.js 24 以上執行以下指令。發布分支 gh-pages 只需要產生的 index.html 和 .nojekyll。
+編輯 week01 至 week06 底下的 01-lesson.md 和 02-practice.md。題單格式沿用第一週，題號在同週內必須唯一，已使用的題號不要換給別題。日期填在 board/dates.json 的六個欄位。教師筆記請留在本機。
+
+用 Python 3、Pandoc 和 Node.js 24 以上執行
 
 ```sh
 python3 board/build.py
 (cd board && node test.mjs)
 cp board/dist/index.html index.html
-git add index.html board/ week*/01-lesson.md week*/02-practice.md
-git commit -m "Update weekly practice"
-git push origin main
 ```
 
-若要手動更新發布分支，把 board/dist/index.html 的內容放到 gh-pages 根目錄的 index.html，保留 .nojekyll。
+main 存原始碼，gh-pages 根目錄用 board/dist/index.html 和 .nojekyll。board/serve.mjs 僅預覽版面。
 
-## 可選的共用模式
+## 共用資料
 
-在持久化主機執行 node board/serve.mjs，預設使用 http://127.0.0.1:8787 和工作目錄的 board.sqlite。可設定 HOST、PORT、DB。共用模式允許所有訪客留言和修改任何組別的勾選，適合小班在受信任的網路使用。GitHub Pages 不會執行這個服務。
+GitHub Pages 提供靜態網頁。共用 API 由獨立的 Worker 和 D1 提供，程式副本在 board/worker.mjs。更新這份副本不會自動重新部署 API。留言保留在資料庫，畫面按週取每串最近 60 則，整週至多 1500 則。題目請用英數字、點、底線或連字號作為代碼，長度至多 20 字。

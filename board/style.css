@@ -3,3 +3,21 @@
 .paper{position:relative;background:#fff2bd;padding:25px 24px 30px;box-shadow:2px 4px 0 #ded9c6;transform:rotate(.7deg)}.pin{position:absolute;top:-10px;left:35%;width:30%;height:23px;transform:rotate(-5deg);background:repeating-linear-gradient(90deg,#ec886599 0 6px,#ffb18d99 6px 12px)}h2{margin:0 0 16px;font-size:22px}.paper h2 span{float:right;color:var(--red);font-size:27px}.paper input,.paper textarea{width:100%;padding:0 3px;border-radius:0}.paper input{border-bottom:1px solid #cfc799;line-height:38px}.paper textarea{display:block;min-height:96px;line-height:32px;resize:vertical;background:repeating-linear-gradient(transparent 0 31px,#cfc799 31px 32px)}.line{margin:16px 0}.line button{border-radius:4px;padding:7px 13px;font-size:14px}.line button:hover{background:var(--red)}.msg,.empty{border-top:1px dashed #a59e79;padding:16px 0 0;overflow-wrap:anywhere}.msg p{white-space:pre-wrap;margin:4px 0 12px}.msg time{float:right}.row{gap:24px;border-bottom:1px solid var(--rule);padding:20px 0}.row b{color:var(--red)}.row small{margin-left:auto}.row button{text-align:left;font-weight:bold}article,#schedule{max-width:800px;margin:30px auto 100px}article{line-height:1.95;overflow-wrap:anywhere}article h1{font-size:30px}article h2{margin-top:42px}article pre{background:#192e49;color:#fff;padding:18px;overflow:auto;line-height:1.6}article table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:8px;border:1px solid var(--rule)}article a{color:var(--red)}#status:not(:empty){position:fixed;bottom:10px;padding:12px;background:#902920;color:white} [hidden]{display:none!important}
 @media(max-width:840px){#board{grid-template-columns:1fr;gap:34px}.bar{gap:20px}nav{gap:10px}.paper{transform:none}.row{gap:8px;flex-wrap:wrap}}
 @media(max-width:600px){.bar{height:60px;gap:0;justify-content:space-between}.bar strong{font-size:16px;gap:3px}.bar b{font-size:26px}nav{font-size:14px;gap:3px}.bar small{display:none}.banner{padding:25px 0 20px}.mono{font-size:11px}h1{font-size:clamp(24px,6.7vw,38px)}#art{position:absolute;right:0;top:23px;width:36%}.jump>*{font-size:13px}.jump #read{margin-left:2px}#groups button{padding:6px 9px}#count{font-size:12px}.task{gap:10px}.task a{font-size:15px}.hint{padding:7px 0 7px 5px}#board{padding-top:22px}.row small{width:100%;margin-left:55px}}
+.identity{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:16px;flex-wrap:wrap;font-weight:650}
+.identity select,#guest,.who{border:1px solid #9a9f9e;padding:5px 8px;border-radius:4px;max-width:100%;font-size:15px}
+#guest{width:140px}#connection{margin-left:auto;font-weight:400}
+#groups{flex-wrap:wrap}#groups button{font-size:14px;padding:6px 10px}#count{white-space:nowrap}
+#rank{margin-bottom:40px}#rank h2{margin:0;border-bottom:2px solid;padding-bottom:8px}
+.score{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--rule);padding:10px 0}
+.score b{font:700 15px monospace;color:var(--red)}.score em{font:600 14px monospace}#rank small{display:block;margin-top:9px}
+.open{margin-left:auto;white-space:nowrap;font-size:14px;color:var(--red);padding:7px 0 7px 6px}
+.thread{padding:12px 15px;background:#f0eddf;border-bottom:1px solid var(--rule)}
+.thread textarea{width:100%;display:block;border:1px solid #b4b6b5;border-radius:4px;background:#fffdf6;padding:10px;min-height:72px;resize:vertical}
+.thread .line{margin:8px 0;gap:6px;flex-wrap:wrap}.thread button{white-space:nowrap}.thread p,.msg p{overflow-wrap:anywhere}
+.solved{font-size:12px;color:#386451;display:block;margin-top:3px}
+#messages,.thread .comments{max-height:430px;overflow:auto}
+#author{margin-bottom:8px}#author .who{max-width:85%}
+.task input:disabled{opacity:.5;cursor:default}.task input:not(:disabled){border-color:#192e49}
+#status{z-index:5}.paper{transform:none}
+@media(max-width:620px){.top{align-items:flex-start;gap:8px;flex-direction:column}.identity{gap:6px}#connection{font-size:12px}#groups button{padding:6px}.task{gap:7px}.task a{overflow-wrap:anywhere}.open{font-size:13px}.thread{padding:10px}.who{font-size:14px}.bar small{display:none}}
+.top{flex-wrap:wrap;gap:10px}#groups{gap:3px}#count{font-size:13px}.task .solved:empty{display:none}.who{max-width:100%}
