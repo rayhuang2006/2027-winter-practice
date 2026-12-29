@@ -1,15 +1,8 @@
 # 第一次用 C++ 拿到 Accepted
 
-今天每個人都要在自己的電腦上跑測資，親手送出 [Assiut 1C](https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C)，再到頁尾貼上 Codeforces 的通過截圖。
+大家好，今天我們一起用 C++ 寫一題 [Simple Calculator](https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C)。題目只用到加減乘，剛好可以順便摸熟 Codeforces 怎麼交題。
 
-| 上課時間 | 這段結束時，你能做到什麼？ |
-|---|---|
-| 0:00–0:20 | 分別登入 CSES 和 Codeforces，找到今天的題目 |
-| 0:20–1:00 | 在 VS Code 用 CPH 跑過一筆測資 |
-| 1:00–1:10 | 休息 |
-| 1:10–2:15 | 從空白檔案寫出 C++，能讀數字、做判斷、跑迴圈 |
-| 2:15–2:25 | 休息 |
-| 2:25–3:00 | 實作 1C、提交、查看判題結果、截圖簽退 |
+先把兩個題庫的帳號和電腦環境弄好，再來看看以前用 Python 寫過的東西，換成 C++ 長什麼樣子。安裝到一半跳出奇怪的訊息，直接叫我們過去看就好。
 
 ## 01　註冊 CSES
 
@@ -17,7 +10,7 @@
 2. 完成註冊後登入，打開 [Problem Set](https://cses.fi/problemset/)，找到 Introductory Problems。
 3. 任選一題，找出 Input、Output、Constraints 和 Example。先不用提交。以後我們會在這裡練排序與 DP。
 
-**確認**　你能看到自己的帳號，重新開啟題庫也能找到題目。
+登入後能看到自己的帳號，這邊就好了。
 
 ## 02　註冊 Codeforces
 
@@ -26,13 +19,13 @@
 3. 打開 [Assiut 新人訓練群組](https://codeforces.com/group/MWSDmqGsZm)，若頁面要求加入，先依指示加入。進 [Sheet 1](https://codeforces.com/group/MWSDmqGsZm/contest/219158)，選 **C. Simple Calculator**。
 4. 找到提交入口和 My Submissions。用平常的練習模式即可。今天的「1C」是第 1 份題單的 C 題，直接點課程連結最準。
 
-**確認**　畫面上有你的 Handle，題目是 Simple Calculator。把分頁留著，等一下用來匯入範例。
+看到自己的 Handle 和 Simple Calculator 了嗎？這個分頁先留著，等一下就用得到。
 
 ## 03　讓 VS Code 找到編譯器
 
 先從 [VS Code 官網](https://code.visualstudio.com/download) 安裝桌面版。在電腦上建立 `winter/week01`，用 File 選單的 Open Folder 打開這個資料夾。每題存成一個 `.cpp` 檔。可以先安裝 Microsoft 的 C/C++ 擴充套件提供補字與錯誤提示，編譯器仍需另外安裝。
 
-**下面兩條路只做一條。** 已經有 GNU GCC 的人先試版本和範本，成功就直接跳到第 04 節。
+**挑自己的作業系統看就好。** 已經裝過 GNU GCC 的同學，可以直接跳到第 04 節試跑。
 
 ### Windows 10／11（一般 Intel、AMD 64 位元電腦）
 
@@ -75,7 +68,7 @@ echo "$CXX"
 "$CXX" --version
 ```
 
-**確認**　版本資訊顯示 GCC。Mac 的 `/usr/bin/g++` 可能執行 Apple Clang，它通常沒有這堂課用的 `bits/stdc++.h`。CPH 要填 `echo "$CXX"` 印出的實際路徑，不能直接填 `$CXX`。不用改動系統編譯器。
+看到 GCC 的版本號就對了。Mac 的 `/usr/bin/g++` 可能執行 Apple Clang，它通常沒有這堂課用的 `bits/stdc++.h`。CPH 要填 `echo "$CXX"` 印出的實際路徑，不能直接填 `$CXX`。不用改動系統編譯器。
 
 [macOS 開發工具](https://code.visualstudio.com/docs/cpp/config-clang-mac)　[Homebrew GCC](https://formulae.brew.sh/formula/gcc)
 
@@ -90,7 +83,7 @@ echo "$CXX"
 
 **瀏覽器端**　用 Chrome 或 Firefox，從 [Competitive Companion](https://github.com/jmerle/competitive-companion#readme) 選對應的擴充套件商店安裝，將綠色加號釘在工具列。
 
-**先手動跑一次。** 在 VS Code 新增 `check.cpp`，貼上下面這段並存檔。現在只驗證工具能不能工作，休息後再逐行拆解。
+**先手動跑一次。** 在 VS Code 新增 `check.cpp`，貼上下面這段並存檔。這段先拿來試試看環境，語法等一下再一起看。
 
 ```cpp
 #include <bits/stdc++.h>
@@ -133,7 +126,7 @@ macOS（在設定過 CXX 的同一個終端機）
 
 ## 05　正式開始 C++：基本模板
 
-先關掉 `check.cpp`，從空白檔案打一遍。
+好，環境弄好了，我們正式開始寫 C++！開個新檔案，先一起打這幾行。
 
 ```cpp
 #include <bits/stdc++.h>
@@ -215,7 +208,7 @@ for (int i = 0; i < n; ++i) {
 cout << sum << '\n';
 ```
 
-`for` 先做一次初始化，每輪先判斷條件，進入大括號後才更新索引。`++i` 讓 i 增加 1，`sum += x` 等同於 `sum = sum + x`。
+`for` 先做一次初始化，每輪先判斷條件，跑完大括號裡的程式才更新索引。`++i` 讓 i 增加 1，`sum += x` 等同於 `sum = sum + x`。
 
 輸入 `3 8 -3 2`，第一個 3 代表筆數。i 依序是 0、1、2，sum 依序是 8、5、7。若改成 `i <= n`，會多讀幾個數？
 
@@ -270,10 +263,10 @@ while (t--) {
 5 - 10 = -5
 ```
 
-**先自己寫。** 把第一行跑通，照格式補另外兩行。到 CPH 加入第二筆測資 `100000 100000`，先在紙上寫出你預期的三行，再執行程式。
+我們一起寫第一行加法，乘法和減法就換大家試試看。範例過了嗎？再丟一筆 `100000 100000` 給 CPH，猜猜看第二行會印出什麼。
 
 <details>
-<summary>跑完後再展開：最大輸入的答案與型別陷阱</summary>
+<summary>兩個 100000 相乘，結果跟你想的一樣嗎？</summary>
 
 ```text
 100000 + 100000 = 200000
@@ -286,7 +279,7 @@ while (t--) {
 </details>
 
 <details>
-<summary>自己完成後再對照完整程式</summary>
+<summary>想對照一下寫法？這裡有完整程式</summary>
 
 ```cpp
 #include <bits/stdc++.h>
@@ -307,8 +300,8 @@ int main() {
 ## 10　提交到 Codeforces
 
 1. 回到 1C 題目頁，選 Submit 或 Submit Code，確認題號是 **C. Simple Calculator**。
-2. 語言選清單中可用的 GNU C++17 或更新版本。貼完整原始碼或選 `.cpp` 檔。不要把測資、Markdown 圍欄或執行檔傳上去。
-3. 送出後在 My Submissions 找最新的一筆，等判題結束。CPH 只跑你手上的測資，Codeforces 顯示 **Accepted** 才算 AC。
+2. 語言選清單中可用的 GNU C++17 或更新版本。貼完整原始碼或選 `.cpp` 檔。只需要程式碼，測資和執行檔都不用附。
+3. 送出後在 My Submissions 找最新的一筆，等判題結束。CPH 跑的是你手上的測資，Codeforces 還會用其他測資來試。看到 **Accepted**，就是大家常說的 AC 了！
 
 | 結果 | 下一步 |
 |---|---|
@@ -320,6 +313,6 @@ int main() {
 
 ## 課後練習
 
-回「練習題」選自己的名字，完成共同 3 題與個人 6 題，1C 不計在內。下週挑一題講自己的方法和測資。卡住也可以帶程式來討論。
+回「練習題」選自己的名字，就會看到 3 題共同題和 6 題個人題。今天一起寫的 1C 另外算。下週每人挑一題聊聊怎麼想的。還沒 AC 也沒關係，帶一筆讓程式出錯的測資來，我們一起找原因。
 
-**下課前請在下方簽退。** Windows 按 Win + Shift + S，Mac 按 ⇧⌘4。只保留題名和 Accepted，裁掉信箱、帳號、其他分頁與通知。看清楚預覽再送出，截圖和留言都會公開。
+**拿到 AC 了？貼張圖就可以下課啦！** Windows 按 Win + Shift + S，Mac 按 ⇧⌘4。截圖和留言會公開，截到題名和 Accepted 那一行就夠了。送出前看一下預覽，記得把帳號、信箱和通知裁掉。
