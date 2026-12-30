@@ -23,6 +23,6 @@ for i,title in enumerate(['C++ 基礎語法','陣列與排序','常用 STL','基
     assert len({p[1] for p in tasks})==len(tasks)
     weeks.append(dict(date=json.loads(read("dates.json"))[i-1],title=title,article=article,tasks=tasks,deck=deck))
 (root/'dist').mkdir(exist_ok=True)
-out=read('page.html').replace('/*CSS*/',read('style.css')).replace('/*JS*/',read('main.js')+'\n'+read('class.js')).replace('/*DATA*/',json.dumps(weeks,ensure_ascii=False).replace('</','<\\/'))
+out=read('page.html').replace('/*CSS*/',read('style.css')).replace('/*JS*/',read('main.js')+'\n'+read('class.js')+'\n'+read('poll.js')).replace('/*DATA*/',json.dumps(weeks,ensure_ascii=False).replace('</','<\\/'))
 (root/'dist/index.html').write_text(out)
 (root/'dist/apple-touch-icon.png').write_bytes((root.parent/'apple-touch-icon.png').read_bytes())

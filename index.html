@@ -124,11 +124,46 @@ body.projecting{overflow:hidden}
   .cover svg{width:min(40%,210px);margin-top:6px}
   #remote{height:46px}
 }
+
+/* Weekly availability */
+#meet{margin:16px 0 0;padding:10px 15px;background:#fff2bd;border-left:4px solid var(--red);font-weight:700;text-align:left}
+#poll{margin-bottom:50px}
+#poll button,#poll select,#poll input{min-height:44px;cursor:pointer}
+#poll input,#poll details select{border:1px solid var(--rule);background:white;padding:6px;max-width:100%}
+.weekbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:22px}
+.weekbar button{font:bold 16px monospace;background:#edece4}
+.weekbar .pick,.pollControls .send,#poll details button{background:#192e49;color:white;border-radius:4px}
+.suggest{background:#fff2bd;padding:16px 18px;margin:18px 0;overflow-wrap:anywhere}
+.suggest p{margin:4px 0 8px}
+.suggest b,.suggest a,.withdraw{color:var(--red)}
+#poll .guide{margin-bottom:3px}
+.times,.timehead{display:grid;grid-template-columns:62px 1fr 1fr;gap:3px;text-align:center;align-items:center}
+.times{margin-top:12px;user-select:none;-webkit-user-select:none}
+.timehead{position:sticky;top:0;z-index:1;background:#faf8ef;grid-column:1/-1;padding:12px 0;border-bottom:2px solid}
+.times>span{font:bold 14px monospace}
+.times button{background:rgba(47,133,111,var(--heat));border:1px solid #ced5cd;font-size:14px;touch-action:manipulation}
+.times button.marked{background:#23594c;color:#fff}
+.times button.marked:before{content:'✓ ';font-weight:bold}
+.times button.edge{outline:3px solid var(--red);outline-offset:-3px}
+.times button:disabled{opacity:1}
+.pollControls{position:sticky;bottom:0;background:#faf8ef;padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-block:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.pollControls .send,#poll details button{padding:6px 14px}
+#poll details{margin-top:16px;border-top:1px dashed var(--rule);padding:14px 0}
+#poll summary{cursor:pointer;font-weight:bold}
+#poll details>*:not(summary){display:block;margin-top:10px}
+#pollMsg:not(:empty){position:sticky;top:0;z-index:3;background:#192e49;color:white;padding:8px 12px}
+#pollMsg:not(:empty)+#poll .timehead{top:42px}
+@media(max-width:620px){
+ .pollControls small{width:100%}
+ .pollControls button{font-size:14px;padding-inline:4px}
+ .suggest{font-size:14px;padding:12px}
+ #poll h2{font-size:20px}
+}
 </style>
-<header><div class="wrap bar"><strong><b aria-hidden="true">✳</b> 寒假練習簿</strong><nav><button data-tab="0">練習題</button><button data-tab="1">講義</button><button id="project">簡報</button><button data-tab="2">課表</button></nav><small id="mode">連線中</small></div></header>
+<header><div class="wrap bar"><strong><b aria-hidden="true">✳</b> 寒假練習簿</strong><nav><button data-tab="0">練習題</button><button data-tab="1">講義</button><button id="project">簡報</button><button data-tab="2">約課</button></nav><small id="mode">連線中</small></div></header>
 <main class="wrap"><section class="banner"><div><div class="mono" id="over"></div><h1 id="title"></h1><div class="jump"><button id="prev" aria-label="上一週">←</button><select aria-label="選擇週次" id="week"></select><button id="next" aria-label="下一週">→</button><button id="read">讀講義 ↗</button></div></div>
 <svg id="art" viewBox="0 0 156 66" shape-rendering="crispEdges" aria-hidden="true"></svg></section>
-<section id="board"><div><div class="identity"><label for="person">我是</label> <select id="person"></select> <input id="guest" maxlength="20" placeholder="你的暱稱" aria-label="其他暱稱" hidden><small id="connection" role="status"></small></div><div class="top"><div id="groups"></div><span id="count"></span></div><div class="shortcuts"><a href="#rank">排行榜 ↓</a><a href="#chat">留言板 ↓</a></div><div id="tasks"></div><p class="foot" id="note"></p></div>
+<button id="meet" hidden></button><section id="board"><div><div class="identity"><label for="person">我是</label> <select id="person"></select> <input id="guest" maxlength="20" placeholder="你的暱稱" aria-label="其他暱稱" hidden><small id="connection" role="status"></small></div><div class="top"><div id="groups"></div><span id="count"></span></div><div class="shortcuts"><a href="#rank">排行榜 ↓</a><a href="#chat">留言板 ↓</a></div><div id="tasks"></div><p class="foot" id="note"></p></div>
 <aside><section id="rank"><h2>本週排行榜</h2><div id="scores"></div><small>共同題＋個人分配題，同分並列。</small></section><div class="paper" id="chat"><div class="pin"></div><h2>下課留言板 <span>✎</span></h2>
 <form id="form"><div id="author"></div><textarea id="body" placeholder="哪題卡住了？或是想揪晚餐…" aria-label="留言" maxlength="300" required></textarea><div class="line"><small id="visibility"></small><button type="submit">貼上留言 ↑</button></div></form><div id="messages"></div></div></aside></section>
 <article hidden></article>
@@ -139,7 +174,7 @@ body.projecting{overflow:hidden}
 <img hidden id="preview" alt="公開前預覽"><label>留言（選填）<input id="caption" maxlength="60" placeholder="例如：這次記得用 long long 了"></label>
 <button type="submit" id="postShot" disabled>公開截圖並簽退</button>
 </form><p id="notice" role="status"></p><div id="proofList"></div></section>
-<section hidden id="screen" aria-label="第一週投影片"><div id="slide"></div><div id="remote"><button id="return">回講義</button><button id="back" aria-label="上一張">←</button><select id="pager" aria-label="跳到投影片"></select><button id="forward" aria-label="下一張">→</button><button id="full">全螢幕</button></div></section><section id="schedule" hidden></section><p role="status" id="status"></p></main>
+<section hidden id="screen" aria-label="第一週投影片"><div id="slide"></div><div id="remote"><button id="return">回講義</button><button id="back" aria-label="上一張">←</button><select id="pager" aria-label="跳到投影片"></select><button id="forward" aria-label="下一張">→</button><button id="full">全螢幕</button></div></section><section id="schedule" hidden><div id="pollMsg" role="status"></div><div id="poll"></div><h2>六週課表</h2></section><p role="status" id="status"></p></main>
 <script>const weeks=[{"date": "", "title": "C++ 基礎語法", "article": "<h1 id=\"第一次用-c-拿到-accepted\">第一次用 C++ 拿到 Accepted<\/h1>\n<p>大家好，今天我們一起用 C++ 寫一題 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">Simple Calculator<\/a>。題目只用到加減乘，剛好可以順便摸熟 Codeforces 怎麼交題。<\/p>\n<p>先把兩個題庫的帳號和電腦環境弄好，再來看看以前用 Python 寫過的東西，換成 C++ 長什麼樣子。安裝到一半跳出奇怪的訊息，直接叫我們過去看就好。<\/p>\n<h2 id=\"01-註冊-cses\">01　註冊 CSES<\/h2>\n<ol type=\"1\">\n<li>開啟 <a href=\"https://cses.fi/register/\">CSES 註冊頁<\/a>。填 Username、Password 和 Password again。下方姓名、信箱等欄位依需要填。<\/li>\n<li>完成註冊後登入，打開 <a href=\"https://cses.fi/problemset/\">Problem Set<\/a>，找到 Introductory Problems。<\/li>\n<li>任選一題，找出 Input、Output、Constraints 和 Example。先不用提交。以後我們會在這裡練排序與 DP。<\/li>\n<\/ol>\n<p>登入後能看到自己的帳號，這邊就好了。<\/p>\n<h2 id=\"02-註冊-codeforces\">02　註冊 Codeforces<\/h2>\n<ol type=\"1\">\n<li>開啟 <a href=\"https://codeforces.com/register\">Codeforces 註冊頁<\/a>。如果已經有帳號，直接選 Enter 登入。Handle 是同學會看到的使用者名稱。<\/li>\n<li>照頁面完成註冊與信箱驗證。若收不到信，檢查地址、垃圾郵件和驗證提示。<\/li>\n<li>打開 <a href=\"https://codeforces.com/group/MWSDmqGsZm\">Assiut 新人訓練群組<\/a>，若頁面要求加入，先依指示加入。進 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158\">Sheet 1<\/a>，選 <strong>C. Simple Calculator<\/strong>。<\/li>\n<li>找到提交入口和 My Submissions。用平常的練習模式即可。今天的「1C」是第 1 份題單的 C 題，直接點課程連結最準。<\/li>\n<\/ol>\n<p>看到自己的 Handle 和 Simple Calculator 了嗎？這個分頁先留著，等一下就用得到。<\/p>\n<h2 id=\"03-讓-vs-code-找到編譯器\">03　讓 VS Code 找到編譯器<\/h2>\n<p>先從 <a href=\"https://code.visualstudio.com/download\">VS Code 官網<\/a> 安裝桌面版。在電腦上建立 <code>winter/week01<\/code>，用 File 選單的 Open Folder 打開這個資料夾。每題存成一個 <code>.cpp<\/code> 檔。可以先安裝 Microsoft 的 C/C++ 擴充套件提供補字與錯誤提示，編譯器仍需另外安裝。<\/p>\n<p><strong>挑自己的作業系統看就好。<\/strong> 已經裝過 GNU GCC 的同學，可以直接跳到第 04 節試跑。<\/p>\n<h3 id=\"windows-1011一般-intelamd-64-位元電腦\">Windows 10／11（一般 Intel、AMD 64 位元電腦）<\/h3>\n<ol type=\"1\">\n<li>從 <a href=\"https://www.msys2.org/\">MSYS2<\/a> 安裝 x86_64 版。以下假設保留預設資料夾 <code>C:\\msys64<\/code>。在開始功能表打開 <strong>MSYS2 UCRT64<\/strong>。<\/li>\n<li>在 <strong>UCRT64<\/strong> 執行 <code>pacman -Syu<\/code>。如果更新要求關閉視窗，重新開 UCRT64 再跑一次，直到完成。<\/li>\n<li>在同一種終端機貼上下面的指令。詢問套件編號時按 Enter 採用全部，再按 Y 確認。<\/li>\n<\/ol>\n<pre class=\"bash\"><code>pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain<\/code><\/pre>\n<ol start=\"4\" type=\"1\">\n<li>在 Windows 搜尋「編輯您帳戶的環境變數」。選使用者變數的 Path，按「編輯」、「新增」，填 <code>C:\\msys64\\ucrt64\\bin<\/code>。若自訂安裝位置就改前段路徑，保留原有項目。<\/li>\n<li>關閉所有 VS Code 視窗再重開。從 Terminal 選 New Terminal，在 <strong>PowerShell<\/strong> 執行以下兩行。<\/li>\n<\/ol>\n<pre class=\"powershell\"><code>where.exe g++\ng++ --version<\/code><\/pre>\n<p>預期第一個位置是 <code>C:\\msys64\\ucrt64\\bin\\g++.exe<\/code>。若有多個版本，記下 UCRT64 這一個的完整路徑，稍後指定給 CPH。<\/p>\n<p><a href=\"https://code.visualstudio.com/docs/cpp/config-mingw\">Windows 安裝說明<\/a>　<a href=\"https://www.msys2.org/docs/updating/\">MSYS2 更新說明<\/a><\/p>\n<h3 id=\"macosapple-silicon-與-intel\">macOS（Apple Silicon 與 Intel）<\/h3>\n<ol type=\"1\">\n<li>開啟「終端機」，執行 <code>xcode-select --install<\/code>。若提示已經安裝，可以繼續，否則等安裝完成。<\/li>\n<li>執行 <code>brew --version<\/code>。找不到指令時，依 <a href=\"https://brew.sh/\">Homebrew 官網<\/a> 安裝。照安裝結尾的 <strong>Next steps<\/strong> 設好 shell，再開新終端機確認 <code>brew --version<\/code> 成功。<\/li>\n<li>安裝 GNU GCC，列出實際可用的 C++ 編譯器。<\/li>\n<\/ol>\n<pre class=\"bash\"><code>brew install gcc\nls &quot;$(brew --prefix gcc)&quot;/bin/g++-*<\/code><\/pre>\n<ol start=\"4\" type=\"1\">\n<li>複製輸出中檔名為 <code>g++-數字<\/code> 的完整路徑。以下用自動找路徑的寫法，請在同一個終端機依序執行。<\/li>\n<\/ol>\n<pre class=\"bash\"><code>CXX=&quot;$(ls &quot;$(brew --prefix gcc)&quot;/bin/g++-[0-9]* | head -n 1)&quot;\necho &quot;$CXX&quot;\n&quot;$CXX&quot; --version<\/code><\/pre>\n<p>看到 GCC 的版本號就對了。Mac 的 <code>/usr/bin/g++<\/code> 可能執行 Apple Clang，它通常沒有這堂課用的 <code>bits/stdc++.h<\/code>。CPH 要填 <code>echo \"$CXX\"<\/code> 印出的實際路徑，不能直接填 <code>$CXX<\/code>。不用改動系統編譯器。<\/p>\n<p><a href=\"https://code.visualstudio.com/docs/cpp/config-clang-mac\">macOS 開發工具<\/a>　<a href=\"https://formulae.brew.sh/formula/gcc\">Homebrew GCC<\/a><\/p>\n<h2 id=\"04-安裝-cph先驗證環境\">04　安裝 CPH，先驗證環境<\/h2>\n<p><strong>VS Code 端<\/strong>　打開 Extensions，安裝 <a href=\"https://marketplace.visualstudio.com/items?itemName=DivyanshuAgrawal.competitive-programming-helper\">Competitive Programming Helper (cph)<\/a>。開啟 Settings，依序搜尋下列設定。在圖形介面填值，不用加引號。<\/p>\n<table>\n<thead>\n<tr>\n<th>設定<\/th>\n<th>Windows<\/th>\n<th>macOS<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>cph.language.cpp.Command<\/code><\/td>\n<td><code>g++<\/code> 或 UCRT64 的完整執行檔路徑<\/td>\n<td>剛才找到的 GNU <code>g++-數字<\/code> 完整路徑<\/td>\n<\/tr>\n<tr>\n<td><code>cph.language.cpp.Args<\/code><\/td>\n<td><code>-std=c++17<\/code><\/td>\n<td><code>-std=c++17<\/code><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>瀏覽器端<\/strong>　用 Chrome 或 Firefox，從 <a href=\"https://github.com/jmerle/competitive-companion#readme\">Competitive Companion<\/a> 選對應的擴充套件商店安裝，將綠色加號釘在工具列。<\/p>\n<p><strong>先手動跑一次。<\/strong> 在 VS Code 新增 <code>check.cpp<\/code>，貼上下面這段並存檔。這段先拿來試試看環境，語法等一下再一起看。<\/p>\n<pre class=\"cpp\"><code>#include &lt;bits/stdc++.h&gt;\nusing namespace std;\n\nint main() {\n    int x;\n    cin &gt;&gt; x;\n    cout &lt;&lt; x + 1 &lt;&lt; &#39;\\n&#39;;\n    return 0;\n}<\/code><\/pre>\n<p>用命令選擇區（Windows 按 Ctrl + Shift + P，Mac 按 ⇧⌘P）搜尋 <code>CPH<\/code>，選 Run Testcases。手動新增一筆 Input 為 <code>41<\/code>、Expected Output 為 <code>42<\/code> 的測資並執行。改成 <code>-1<\/code> 和 <code>0<\/code> 再跑一次。<\/p>\n<p><strong>再自動匯入。<\/strong> 保持 VS Code 開著資料夾，回到 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">1C 題目頁<\/a> 按綠色加號。回到 VS Code，確認新題目的輸入是 <code>5 10<\/code>。先把題目檔留著。<\/p>\n<h3 id=\"如果卡住了\">如果卡住了<\/h3>\n<table>\n<thead>\n<tr>\n<th>現象<\/th>\n<th>先做這件事<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>找不到 g++ 或出現 ENOENT<\/td>\n<td>在 VS Code 的終端機確認版本。重新核對 Command，改填完整路徑，再重開 VS Code<\/td>\n<\/tr>\n<tr>\n<td>找不到 bits/stdc++.h<\/td>\n<td>查看實際使用的編譯器。若 GCC 還在安裝，今天的程式可先把第一行換成 <code>#include &lt;iostream&gt;<\/code>，搭配可用的 C++ 編譯器<\/td>\n<\/tr>\n<tr>\n<td>綠色加號沒反應<\/td>\n<td>確認 VS Code 已打開資料夾、CPH 已啟用，瀏覽器在單題頁。仍失敗就建 <code>1C.cpp<\/code>，用 Run Testcases 手動貼第 09 節的範例<\/td>\n<\/tr>\n<tr>\n<td>CPH 執行錯誤，想知道問題出在哪<\/td>\n<td>存好 <code>check.cpp<\/code>，確認終端機位於該資料夾，直接用下面的兩行測試。執行後輸入 <code>41<\/code> 並按 Enter<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>Windows PowerShell<\/p>\n<pre class=\"powershell\"><code>g++ -std=c++17 check.cpp -o check.exe\n.\\check.exe<\/code><\/pre>\n<p>macOS（在設定過 CXX 的同一個終端機）<\/p>\n<pre class=\"bash\"><code>&quot;$CXX&quot; -std=c++17 check.cpp -o check\n./check<\/code><\/pre>\n<h2 id=\"05-正式開始-c基本模板\">05　正式開始 C++：基本模板<\/h2>\n<p>好，環境弄好了，我們正式開始寫 C++！開個新檔案，先一起打這幾行。<\/p>\n<pre class=\"cpp\"><code>#include &lt;bits/stdc++.h&gt;\nusing namespace std;\n\nint main() {\n    return 0;\n}<\/code><\/pre>\n<ul>\n<li><code>#include &lt;bits/stdc++.h&gt;<\/code> 一次引入許多 GNU C++ 常用標頭，並非標準 C++ 的一部分。<\/li>\n<li><code>using namespace std;<\/code> 讓我們可以把 <code>std::cin<\/code> 寫成 <code>cin<\/code>。<\/li>\n<li>執行從 <code>main<\/code> 開始。大括號包住程式區塊，縮排方便人閱讀。宣告和一般運算敘述的最後要有分號。<\/li>\n<li><code>return 0;<\/code> 表示正常結束。現在這份程式不會印出任何字。<\/li>\n<\/ul>\n<h2 id=\"06-先看數值範圍再選型別\">06　先看數值範圍，再選型別<\/h2>\n<p>Python 的整數可以隨需要變大。C++ 宣告變數時就要選型別。下面是這堂課常見環境的用法。<\/p>\n<table>\n<thead>\n<tr>\n<th>宣告<\/th>\n<th>可以拿來做什麼？<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>int n = 3;<\/code><\/td>\n<td>次數、索引。常見 32 位元，範圍 −2,147,483,648 到 2,147,483,647<\/td>\n<\/tr>\n<tr>\n<td><code>long long total = 0;<\/code><\/td>\n<td>整數總和、乘積。常見 64 位元，上限約 9.22 × 10¹⁸<\/td>\n<\/tr>\n<tr>\n<td><code>double avg = 3.5;<\/code><\/td>\n<td>需要小數時常用，浮點數只能近似某些值。<code>float<\/code> 的精度通常較低<\/td>\n<\/tr>\n<tr>\n<td><code>char op = '+';<\/code><\/td>\n<td>一個字元，使用單引號<\/td>\n<\/tr>\n<tr>\n<td><code>bool ok = true;<\/code><\/td>\n<td>真或假，另一個值是 <code>false<\/code><\/td>\n<\/tr>\n<tr>\n<td><code>string name = \"Ada\";<\/code><\/td>\n<td>一串文字，使用雙引號<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>先猜<\/strong>　兩個輸入都能放進 int，它們的乘積也一定放得下嗎？<\/p>\n<h2 id=\"07-cincout-與條件判斷\">07　cin、cout 與條件判斷<\/h2>\n<p>下面的片段都放進 <code>main<\/code> 裡、<code>return 0;<\/code> 前。每個片段分開試。<\/p>\n<pre class=\"cpp\"><code>int a, b;\ncin &gt;&gt; a &gt;&gt; b;\ncout &lt;&lt; a &lt;&lt; &quot; + &quot; &lt;&lt; b &lt;&lt; &quot; = &quot; &lt;&lt; a + b &lt;&lt; &#39;\\n&#39;;<\/code><\/pre>\n<p>輸入 <code>8 3<\/code>，會印出 <code>8 + 3 = 11<\/code>。把兩個數分到兩行讀，結果也一樣。<code>cin &gt;&gt;<\/code> 讀數字會跳過前面的空白和換行；<code>cout<\/code> 不會幫你補空格。<code>\" + \"<\/code> 是印出來的字，<code>a + b<\/code> 才是運算。<\/p>\n<table>\n<thead>\n<tr>\n<th>算式<\/th>\n<th style=\"text-align: right;\">結果<\/th>\n<th>理由<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>7 / 2<\/code><\/td>\n<td style=\"text-align: right;\">3<\/td>\n<td>整數相除，商朝零截斷<\/td>\n<\/tr>\n<tr>\n<td><code>7.0 / 2<\/code><\/td>\n<td style=\"text-align: right;\">3.5<\/td>\n<td>有浮點數參與計算<\/td>\n<\/tr>\n<tr>\n<td><code>-7 / 2<\/code><\/td>\n<td style=\"text-align: right;\">−3<\/td>\n<td>Python 的 <code>-7 // 2<\/code> 則是 −4<\/td>\n<\/tr>\n<tr>\n<td><code>-7 % 2<\/code><\/td>\n<td style=\"text-align: right;\">−1<\/td>\n<td>商乘除數再加餘數，應等於原數<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<pre class=\"cpp\"><code>int x;\ncin &gt;&gt; x;\nif (x &gt; 0) {\n    cout &lt;&lt; &quot;positive\\n&quot;;\n} else if (x &lt; 0) {\n    cout &lt;&lt; &quot;negative\\n&quot;;\n} else {\n    cout &lt;&lt; &quot;zero\\n&quot;;\n}<\/code><\/pre>\n<p><code>=<\/code> 用來賦值，<code>==<\/code> 才是比較。其他比較有 <code>!=<\/code>、<code>&lt;<\/code>、<code>&gt;<\/code>、<code>&lt;=<\/code>、<code>&gt;=<\/code>。邏輯「而且」、「或者」、「否定」分別寫成 <code>&amp;&amp;<\/code>、<code>||<\/code>、<code>!<\/code>。<\/p>\n<p><strong>試試看<\/strong>　把條件改成 <code>0 &lt;= x &amp;&amp; x &lt;= 10<\/code>。在 C++ 寫成 <code>0 &lt;= x &lt;= 10<\/code> 會先得到 0 或 1 再和 10 比。拿 11 測一次。再想想，判斷奇數時為什麼 <code>x % 2 != 0<\/code> 能處理 −3？<\/p>\n<h2 id=\"08-for-和-while\">08　for 和 while<\/h2>\n<h3 id=\"已知有-n-個數\">已知有 n 個數<\/h3>\n<pre class=\"cpp\"><code>int n;\ncin &gt;&gt; n;\nlong long sum = 0;\nfor (int i = 0; i &lt; n; ++i) {\n    int x;\n    cin &gt;&gt; x;\n    sum += x;\n}\ncout &lt;&lt; sum &lt;&lt; &#39;\\n&#39;;<\/code><\/pre>\n<p><code>for<\/code> 先做一次初始化，每輪先判斷條件，跑完大括號裡的程式才更新索引。<code>++i<\/code> 讓 i 增加 1，<code>sum += x<\/code> 等同於 <code>sum = sum + x<\/code>。<\/p>\n<p>輸入 <code>3 8 -3 2<\/code>，第一個 3 代表筆數。i 依序是 0、1、2，sum 依序是 8、5、7。若改成 <code>i &lt;= n<\/code>，會多讀幾個數？<\/p>\n<h3 id=\"讀到指定值才停\">讀到指定值才停<\/h3>\n<pre class=\"cpp\"><code>int x;\nwhile (cin &gt;&gt; x) {\n    if (x == 0) break;\n    if (x &lt; 0) continue;\n    cout &lt;&lt; x &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p>每輪先嘗試讀值，讀不到就停。<code>break<\/code> 離開最內層迴圈，<code>continue<\/code> 直接開始下一輪。輸入 <code>4 -2 9 0 7<\/code> 只會印出 4 和 9，各占一行。<\/p>\n<h3 id=\"多筆獨立測資\">多筆獨立測資<\/h3>\n<pre class=\"cpp\"><code>int t;\ncin &gt;&gt; t;\nwhile (t--) {\n    int n;\n    cin &gt;&gt; n;\n    long long sum = 0;\n    for (int i = 0; i &lt; n; ++i) {\n        int x;\n        cin &gt;&gt; x;\n        sum += x;\n    }\n    cout &lt;&lt; sum &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p>假設 t 一開始是非負整數。<code>t--<\/code> 先用舊值判斷，再減 1。用 <code>2 3 8 -3 2 1 5<\/code> 測試，兩行答案應為 7 和 5。如果把 sum 移到 while 外面，第二行會變多少？<\/p>\n<h2 id=\"09-全班實作-1c\">09　全班實作 1C<\/h2>\n<p>打開 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">Simple Calculator<\/a>。讀兩個介於 1 和 100000 的整數 X、Y，依序印加法、乘法、減法的<strong>完整算式<\/strong>。只讀一組，這題不用迴圈。<\/p>\n<p>題目範例輸入<\/p>\n<pre class=\"text\"><code>5 10<\/code><\/pre>\n<p>預期輸出<\/p>\n<pre class=\"text\"><code>5 + 10 = 15\n5 * 10 = 50\n5 - 10 = -5<\/code><\/pre>\n<p>我們一起寫第一行加法，乘法和減法就換大家試試看。範例過了嗎？再丟一筆 <code>100000 100000<\/code> 給 CPH，猜猜看第二行會印出什麼。<\/p>\n<details>\n<summary>兩個 100000 相乘，結果跟你想的一樣嗎？<\/summary>\n\n<pre class=\"text\"><code>100000 + 100000 = 200000\n100000 * 100000 = 10000000000\n100000 - 100000 = 0<\/code><\/pre>\n<p>乘積是 10¹⁰，超過 32 位元 int 的上限。若 x 和 y 都是 int，<code>long long p = x * y;<\/code> 仍然先用 int 相乘，發生有號整數溢位時行為未定義。把兩個輸入都宣告成 long long，或從第一步寫 <code>1LL * x * y<\/code>。<\/p>\n<\/details>\n\n<details>\n<summary>想對照一下寫法？這裡有完整程式<\/summary>\n\n<pre class=\"cpp\"><code>#include &lt;bits/stdc++.h&gt;\nusing namespace std;\n\nint main() {\n    long long x, y;\n    cin &gt;&gt; x &gt;&gt; y;\n    cout &lt;&lt; x &lt;&lt; &quot; + &quot; &lt;&lt; y &lt;&lt; &quot; = &quot; &lt;&lt; x + y &lt;&lt; &#39;\\n&#39;;\n    cout &lt;&lt; x &lt;&lt; &quot; * &quot; &lt;&lt; y &lt;&lt; &quot; = &quot; &lt;&lt; x * y &lt;&lt; &#39;\\n&#39;;\n    cout &lt;&lt; x &lt;&lt; &quot; - &quot; &lt;&lt; y &lt;&lt; &quot; = &quot; &lt;&lt; x - y &lt;&lt; &#39;\\n&#39;;\n    return 0;\n}<\/code><\/pre>\n<\/details>\n\n<h2 id=\"10-提交到-codeforces\">10　提交到 Codeforces<\/h2>\n<ol type=\"1\">\n<li>回到 1C 題目頁，選 Submit 或 Submit Code，確認題號是 <strong>C. Simple Calculator<\/strong>。<\/li>\n<li>語言選清單中可用的 GNU C++17 或更新版本。貼完整原始碼或選 <code>.cpp<\/code> 檔。只需要程式碼，測資和執行檔都不用附。<\/li>\n<li>送出後在 My Submissions 找最新的一筆，等判題結束。CPH 跑的是你手上的測資，Codeforces 還會用其他測資來試。看到 <strong>Accepted<\/strong>，就是大家常說的 AC 了！<\/li>\n<\/ol>\n<table>\n<thead>\n<tr>\n<th>結果<\/th>\n<th>下一步<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>Compilation error<\/td>\n<td>看第一個錯誤和上一行，確認分號、括號、語言與檔案<\/td>\n<\/tr>\n<tr>\n<td>Wrong answer<\/td>\n<td>比對空格、符號、行序，測試負差、相等和最大乘積<\/td>\n<\/tr>\n<tr>\n<td>Runtime error<\/td>\n<td>用相同輸入在本機重跑，檢查非法運算<\/td>\n<\/tr>\n<tr>\n<td>Time limit exceeded<\/td>\n<td>確認迴圈停止條件，1C 只需要讀一次<\/td>\n<\/tr>\n<tr>\n<td>Accepted<\/td>\n<td>截取這一筆的題名和判題結果<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<h2 id=\"課後練習\">課後練習<\/h2>\n<p>回「練習題」選自己的名字，就會看到 3 題共同題和 6 題個人題。今天一起寫的 1C 另外算。下週每人挑一題聊聊怎麼想的。還沒 AC 也沒關係，帶一筆讓程式出錯的測資來，我們一起找原因。<\/p>\n<p><strong>拿到 AC 了？貼張圖就可以下課啦！<\/strong> Windows 按 Win + Shift + S，Mac 按 ⇧⌘4。截圖和留言會公開，截到題名和 Accepted 那一行就夠了。送出前看一下預覽，記得把帳號、信箱和通知裁掉。<\/p>\n", "tasks": [["共同題", "1G", "Summation from 1 to N", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/G"], ["共同題", "2C", "Even, Odd, Positive and Negative", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/C"], ["共同題", "2D", "Fixed Password", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/D"], ["A", "1F", "Digits Summation", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/F"], ["A", "1K", "Max and Min", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/K"], ["A", "2A", "1 to N", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/A"], ["A", "2G", "Factorial", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/G"], ["A", "2H", "One Prime", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/H"], ["A", "2Q", "Digits", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/Q"], ["B", "1P", "First digit !", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/P"], ["B", "1J", "Multiples", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/J"], ["B", "2B", "Even Numbers", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/B"], ["B", "2E", "Max", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/E"], ["B", "1W", "Mathematical Expression", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/W"], ["B", "2I", "Palindrome", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/I"], ["C", "1I", "Welcome for you with Conditions", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/I"], ["C", "1R", "Age in Days", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/R"], ["C", "2K", "Divisors", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/K"], ["C", "2L", "GCD", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/L"], ["C", "1M", "Capital or Small or Digit", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/M"], ["C", "2N", "Numbers Histogram", "https://codeforces.com/group/MWSDmqGsZm/contest/219432/problem/N"], ["D", "1T", "Sort Numbers", "https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/T"]], "deck": ["<h1 id=\"第一支-c-程式\">第一支 C++ 程式<\/h1>\n<p>中央數學　寒假競程班<\/p>\n<p>今天一起來拿個 AC 吧！<\/p>\n", "<h1 id=\"這六週怎麼練\">這六週怎麼練？<\/h1>\n<p>前兩週先熟悉 C++，再練陣列和排序。第三週用 STL 解題，第四週練前綴和、二分搜尋與遞迴。最後兩週學動態規劃。<\/p>\n<p>下週開始，大家輪流講題。解出來的可以聊聊怎麼想到的，卡住的就一起抓 bug。<\/p>\n", "<h1 id=\"今天來寫個計算機\">今天來寫個計算機<\/h1>\n<p>給你兩個整數，印出它們的和、積、差。用 Python 的話，你會怎麼寫？<\/p>\n<p>今天就拿這題來試試 C++。我們先把題庫和電腦環境弄好，再一起寫、一起交。<\/p>\n", "<h1 id=\"先登入-cses\">先登入 CSES<\/h1>\n<p>打開 <a href=\"https://cses.fi/register/\">CSES 註冊頁<\/a>，填好 Username 和兩次密碼。已經有帳號就直接登入。<\/p>\n<p>打開 <a href=\"https://cses.fi/problemset/\">Problem Set<\/a>，選一題找到 Input 和 Output。<\/p>\n<p>順便找找看，題目在哪裡告訴我們輸入的數字有多大？<\/p>\n", "<h1 id=\"再登入-codeforces\">再登入 Codeforces<\/h1>\n<p>到 <a href=\"https://codeforces.com/register\">Codeforces<\/a> 註冊。Handle 是公開名稱，依畫面提示完成驗證。<\/p>\n<p>開啟 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158\">Assiut 的 Sheet 1<\/a>。若系統要求加入群組，先完成加入。<\/p>\n<p>找到 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">C. Simple Calculator<\/a> 和提交入口，留著這個分頁。<\/p>\n", "<h1 id=\"先開資料夾再建檔案\">先開資料夾，再建檔案<\/h1>\n<p>安裝 <a href=\"https://code.visualstudio.com/download\">VS Code 桌面版<\/a>，用 Open Folder 開啟 <code>winter/week01<\/code>，新增 <code>check.cpp<\/code>。<\/p>\n<p>VS Code 負責編輯，GNU G++ 把程式編譯成執行檔。等一下才會用 CPH 跑測資。<\/p>\n<p><strong>Windows 看下一頁，Mac 從第 9 頁開始。<\/strong><\/p>\n", "<h1 id=\"windows-的-gcc-安裝\">Windows 的 GCC 安裝<\/h1>\n<p>安裝 <a href=\"https://www.msys2.org/\">MSYS2<\/a> 後，打開 <strong>MSYS2 UCRT64<\/strong>。<\/p>\n<pre class=\"bash\"><code>pacman -Syu<\/code><\/pre>\n<p>若更新要求關閉視窗，重開 UCRT64 再跑一次。更新完成後安裝工具鏈，按 Enter 選全部，再按 Y。<\/p>\n<pre class=\"bash\"><code>pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain<\/code><\/pre>\n<p><a href=\"https://code.visualstudio.com/docs/cpp/config-mingw\">微軟安裝指南<\/a><\/p>\n", "<h1 id=\"windows-怎麼找到-g\">Windows 怎麼找到 g++？<\/h1>\n<p>在使用者環境變數的 Path 新增 <code>C:\\msys64\\ucrt64\\bin<\/code>。若改過安裝位置，請調整路徑。<\/p>\n<p>完全關閉再重開 VS Code。在 PowerShell 執行<\/p>\n<pre class=\"powershell\"><code>where.exe g++\ng++ --version<\/code><\/pre>\n<p>第一個結果應指向 <code>ucrt64\\bin\\g++.exe<\/code>。<\/p>\n", "<h1 id=\"mac-的-gcc-安裝\">Mac 的 GCC 安裝<\/h1>\n<p>在「終端機」執行第一行，等開發工具安裝完成再檢查 Homebrew。<\/p>\n<pre class=\"bash\"><code>xcode-select --install\nbrew --version<\/code><\/pre>\n<p>找不到 brew 就先依 <a href=\"https://brew.sh/\">Homebrew 官網<\/a> 的 Next steps 完成設定，重開終端機，再安裝 <a href=\"https://formulae.brew.sh/formula/gcc\">GCC<\/a>。<\/p>\n<pre class=\"bash\"><code>brew install gcc<\/code><\/pre>\n", "<h1 id=\"mac-要選哪一個-g\">Mac 要選哪一個 g++？<\/h1>\n<pre class=\"bash\"><code>ls &quot;$(brew --prefix gcc)&quot;/bin/g++-*<\/code><\/pre>\n<p>複製最後是 <code>g++-數字<\/code> 的完整路徑。在終端機貼上路徑，空一格再打 <code>--version<\/code>。<\/p>\n<p><strong>看到 GCC 的版本號就對了。<\/strong> 系統的 <code>g++<\/code> 可能是 Apple Clang，通常找不到今天要用的 <code>bits/stdc++.h<\/code>。<\/p>\n", "<h1 id=\"cph-和瀏覽器怎麼配合\">CPH 和瀏覽器怎麼配合？<\/h1>\n<p>在 VS Code 安裝 <a href=\"https://marketplace.visualstudio.com/items?itemName=DivyanshuAgrawal.competitive-programming-helper\">Competitive Programming Helper<\/a>。用 Settings 搜尋<\/p>\n<pre class=\"text\"><code>cph.language.cpp.Command\ncph.language.cpp.Args<\/code><\/pre>\n<p>第一欄填剛才的編譯器路徑，Windows 也可填 <code>g++<\/code>。第二欄填 <code>-std=c++17<\/code>。<\/p>\n<p>在 Chrome 或 Firefox 安裝 <a href=\"https://github.com/jmerle/competitive-companion#readme\">Competitive Companion<\/a>，釘選綠色加號。<\/p>\n", "<h1 id=\"你的電腦能把-41-變成-42-嗎\">你的電腦能把 41 變成 42 嗎？<\/h1>\n<p>把這段存成 <code>check.cpp<\/code>，用 CPH 的 Run Testcases 新增一筆測資。輸入填 41，預期輸出填 42。<\/p>\n<pre class=\"cpp\"><code>#include &lt;bits/stdc++.h&gt;\nusing namespace std;\nint main() {\n    int x;\n    cin &gt;&gt; x;\n    cout &lt;&lt; x + 1 &lt;&lt; &#39;\\n&#39;;\n    return 0;\n}<\/code><\/pre>\n", "<h1 id=\"把-1c-的範例帶進-vs-code\">把 1C 的範例帶進 VS Code<\/h1>\n<p>保持 VS Code 開著資料夾，回到 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">1C 題目頁<\/a> 點綠色加號。<\/p>\n<p>看到新題目和 <code>5 10<\/code> 這筆輸入了嗎？匯入失敗就手動建立 <code>1C.cpp<\/code>，用 Run Testcases 貼上範例。<\/p>\n<p>範例有進來就好。接下來我們開個新檔案，一起寫 C++。<\/p>\n", "<h1 id=\"正式開始寫-c\">正式開始寫 C++<\/h1>\n<pre class=\"cpp\"><code>#include &lt;bits/stdc++.h&gt;\nusing namespace std;\n\nint main() {\n    return 0;\n}<\/code><\/pre>\n<p>第一行載入 GNU 常用標頭。第二行讓我們省略 <code>std::<\/code>。程式從 main 開始執行。<\/p>\n<p><strong>這份程式執行完，螢幕上會出現什麼？<\/strong><\/p>\n", "<h1 id=\"一個變數能裝多大的數\">一個變數能裝多大的數？<\/h1>\n<pre class=\"cpp\"><code>int n = 3;\nlong long total = 0;\ndouble avg = 3.5;\nchar op = &#39;+&#39;;\nbool ok = true;\nstring name = &quot;Ada&quot;;<\/code><\/pre>\n<p>常見的 32 位元 int 最大是 <strong>2,147,483,647<\/strong>。64 位元 long long 最大約是 9.22 × 10¹⁸。<\/p>\n", "<h1 id=\"cin-怎麼讀兩個數\">cin 怎麼讀兩個數？<\/h1>\n<p>Python<\/p>\n<pre class=\"python\"><code>a, b = map(int, input().split())<\/code><\/pre>\n<p>C++<\/p>\n<pre class=\"cpp\"><code>int a, b;\ncin &gt;&gt; a &gt;&gt; b;<\/code><\/pre>\n<p>試著把 8 和 3 分兩行輸入。兩段程式的讀法有何不同？<\/p>\n", "<h1 id=\"cout-裡哪些是文字\">cout 裡哪些是文字？<\/h1>\n<pre class=\"cpp\"><code>cout &lt;&lt; a &lt;&lt; &quot; + &quot; &lt;&lt; b &lt;&lt; &quot; = &quot; &lt;&lt; a + b &lt;&lt; &#39;\\n&#39;;<\/code><\/pre>\n<p>輸入 8 和 3 時，畫面上會印出<\/p>\n<pre class=\"text\"><code>8 + 3 = 11<\/code><\/pre>\n<p>引號裡的加號會印出來。引號外的加號才會做加法。拿掉字串裡的空格，再看一次結果。<\/p>\n", "<h1 id=\"負數的除法和-python-一樣嗎\">負數的除法和 Python 一樣嗎？<\/h1>\n<pre class=\"cpp\"><code>cout &lt;&lt; 7 / 2 &lt;&lt; &#39;\\n&#39;;\ncout &lt;&lt; 7.0 / 2 &lt;&lt; &#39;\\n&#39;;\ncout &lt;&lt; -7 / 2 &lt;&lt; &#39;\\n&#39;;\ncout &lt;&lt; -7 % 2 &lt;&lt; &#39;\\n&#39;;<\/code><\/pre>\n<p>猜猜這四行會印出什麼？第三行跟 Python 的 <code>-7 // 2<\/code> 一樣嗎？<\/p>\n", "<h1 id=\"負數也能判斷奇偶\">負數也能判斷奇偶<\/h1>\n<p>C++ 整數除法朝零截斷。上頁依序得到 3、3.5、−3、−1。<\/p>\n<pre class=\"cpp\"><code>if (x % 2 != 0) {\n    cout &lt;&lt; &quot;odd\\n&quot;;\n} else {\n    cout &lt;&lt; &quot;even\\n&quot;;\n}<\/code><\/pre>\n<p>把條件換成 <code>x % 2 == 1<\/code>，哪個負數會讓它答錯？<\/p>\n", "<h1 id=\"x-有沒有落在-0-到-10-之間\">x 有沒有落在 0 到 10 之間？<\/h1>\n<pre class=\"cpp\"><code>if (0 &lt;= x &amp;&amp; x &lt;= 10) {\n    cout &lt;&lt; &quot;in\\n&quot;;\n} else {\n    cout &lt;&lt; &quot;out\\n&quot;;\n}<\/code><\/pre>\n<p>C++ 的 <code>0 &lt;= x &lt;= 10<\/code> 先算左邊的比較，再拿 0 或 1 跟 10 比。<\/p>\n<p>拿 x = 11 試試看。 如果改問「落在區間外」，怎麼用 <code>||<\/code> 表示？<\/p>\n", "<h1 id=\"for-會讀幾個數\">for 會讀幾個數？<\/h1>\n<pre class=\"cpp\"><code>int n;\ncin &gt;&gt; n;\nlong long sum = 0;\nfor (int i = 0; i &lt; n; ++i) {\n    int x;\n    cin &gt;&gt; x;\n    sum += x;\n}\ncout &lt;&lt; sum &lt;&lt; &#39;\\n&#39;;<\/code><\/pre>\n<p>輸入 <code>3 8 -3 2<\/code>。每跑一輪，i 和 sum 各是多少？改成 <code>i &lt;= n<\/code> 會多讀幾個數？<\/p>\n", "<h1 id=\"while-什麼時候停\">while 什麼時候停？<\/h1>\n<pre class=\"cpp\"><code>int x;\nwhile (cin &gt;&gt; x) {\n    if (x == 0) break;\n    if (x &lt; 0) continue;\n    cout &lt;&lt; x &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p>輸入 <code>4 -2 9 0 7<\/code>。為什麼 −2 和 7 都不會印出來？它們各自卡在哪一步？<\/p>\n", "<h1 id=\"多筆測資要在哪裡歸零\">多筆測資要在哪裡歸零？<\/h1>\n<pre class=\"cpp\"><code>int t;\ncin &gt;&gt; t;\nwhile (t--) {\n    int n;\n    cin &gt;&gt; n;\n    long long sum = 0;\n    // 在這裡放前面的 for 迴圈\n    cout &lt;&lt; sum &lt;&lt; &#39;\\n&#39;;\n}<\/code><\/pre>\n<p>補好迴圈後，測試 <code>2 3 8 -3 2 1 5<\/code>。答案應為 7 和 5。把 sum 移到外面會怎樣？<\/p>\n", "<h1 id=\"回到剛剛那題\">回到剛剛那題<\/h1>\n<p>還記得剛剛開的 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">Simple Calculator<\/a> 嗎？<\/p>\n<p>我們剛學了兩種迴圈。你覺得這題會用到哪一種？還是兩種都用不到？<\/p>\n", "<h1 id=\"1c-要印出完整算式\">1C 要印出完整算式<\/h1>\n<p>輸入兩個正整數，各自最大是 100000。這題只有一組輸入。<\/p>\n<pre class=\"text\"><code>5 10<\/code><\/pre>\n<pre class=\"text\"><code>5 + 10 = 15\n5 * 10 = 50\n5 - 10 = -5<\/code><\/pre>\n<p>加法我們一起寫，乘法跟減法換大家試試看。寫好就丟給 CPH 跑跑看。<\/p>\n", "<h1 id=\"範例過了可以送了嗎\">範例過了，可以送了嗎？<\/h1>\n<p>在 CPH 新增一筆輸入。<\/p>\n<pre class=\"text\"><code>100000 100000<\/code><\/pre>\n<p>猜一下，第二行的乘積會有幾位數？<\/p>\n<p><strong>你選的型別放得下嗎？<\/strong><\/p>\n", "<h1 id=\"乘積會到-100-億\">乘積會到 100 億<\/h1>\n<pre class=\"text\"><code>100000 + 100000 = 200000\n100000 * 100000 = 10000000000\n100000 - 100000 = 0<\/code><\/pre>\n<p>如果 x、y 都是 int，<code>long long p = x * y;<\/code> 仍會先用 int 相乘，超出範圍時行為未定義。<\/p>\n<p>一開始就宣告 <code>long long x, y;<\/code>，再跑一次兩筆測資。<\/p>\n", "<h1 id=\"對照自己的-1c-程式\">對照自己的 1C 程式<\/h1>\n<pre class=\"cpp\"><code>#include &lt;bits/stdc++.h&gt;\nusing namespace std;\n\nint main() {\n    long long x, y;\n    cin &gt;&gt; x &gt;&gt; y;\n    cout &lt;&lt; x &lt;&lt; &quot; + &quot; &lt;&lt; y &lt;&lt; &quot; = &quot; &lt;&lt; x + y &lt;&lt; &#39;\\n&#39;;\n    cout &lt;&lt; x &lt;&lt; &quot; * &quot; &lt;&lt; y &lt;&lt; &quot; = &quot; &lt;&lt; x * y &lt;&lt; &#39;\\n&#39;;\n    cout &lt;&lt; x &lt;&lt; &quot; - &quot; &lt;&lt; y &lt;&lt; &quot; = &quot; &lt;&lt; x - y &lt;&lt; &#39;\\n&#39;;\n    return 0;\n}<\/code><\/pre>\n", "<h1 id=\"在-codeforces-送出-1c\">在 Codeforces 送出 1C<\/h1>\n<p>回到 <a href=\"https://codeforces.com/group/MWSDmqGsZm/contest/219158/problem/C\">題目頁<\/a>，選 Submit，核對 C 題和 GNU C++17 或更新版本，送出完整的 <code>.cpp<\/code> 原始碼。<\/p>\n<p>看 My Submissions 最新一筆。CE 先看第一個編譯錯誤。WA 先核對格式、負差及最大乘積。<\/p>\n<p>看到 <strong>Accepted<\/strong> 了嗎？恭喜，這就是 AC！<\/p>\n", "<h1 id=\"下週想聊哪一題\">下週想聊哪一題？<\/h1>\n<p>共同題是 <strong>1G、2C、2D<\/strong>。在練習簿選自己的名字，另有 6 題個人練習。今天的 1C 另外算。<\/p>\n<p>每人挑一題，帶一組自己想的測資來。還沒過也沒關係，我們一起看卡在哪。<\/p>\n", "<h1 id=\"拿到-ac就來貼張圖吧\">拿到 AC，就來貼張圖吧！<\/h1>\n<p>截圖會公開，截到題名和 Accepted 那一行就夠了。<\/p>\n<p>Windows 按 <strong>Win + Shift + S<\/strong>。Mac 按 <strong>⇧⌘4<\/strong>。<\/p>\n<p>到<a href=\"#checkin\">講義底下<\/a>選名字，確認預覽沒截到個資，貼上去就下課啦！<\/p>\n"]}, {"date": "", "title": "陣列與排序", "article": "", "tasks": [], "deck": []}, {"date": "", "title": "常用 STL", "article": "", "tasks": [], "deck": []}, {"date": "", "title": "基礎演算法", "article": "", "tasks": [], "deck": []}, {"date": "", "title": "動態規劃 I", "article": "", "tasks": [], "deck": []}, {"date": "", "title": "動態規劃 II", "article": "", "tasks": [], "deck": []}];
 const $=s=>document.querySelector(s), groups=['A','B','C','D','全部']
 function draw(){
@@ -313,9 +348,10 @@ function resetWeek(){
  statusText('連線中');attach($('#form'),$('#body'),'');update()
 }
 function go(i,t){
+ if(tab===2&&typeof window!=='undefined'&&window.leavePoll&&!window.leavePoll())return
  if(busy&&i!==w){$("#week").value=w;return warn("等這筆儲存完再換週。")}
  const changed=i!==w; w=i;tab=t;$('#week').value=i;$('#prev').disabled=i===0;$('#next').disabled=i===5
- $('#title').textContent=t===2?'六週課表':weeks[i].title
+ $('#title').textContent=t===2?'下次哪天見？':weeks[i].title
  $('#over').textContent='中央數學  /  '+(t===2?'WINTER  ·  2027':'WEEK '+num(i)+'   ·   '+date(i))
  $('#read').textContent=t===1?'回題單 ↗':'讀講義 ↗';$('.jump').hidden=t===2
  document.querySelectorAll('nav [data-tab]').forEach((b,j)=>b.className=j===t?'on':'')
@@ -462,5 +498,190 @@ if(typeof window!=='undefined'){
  go(0,1)
  if(hash==='#checkin')requestAnimationFrame(()=>$('#checkin').scrollIntoView())
  }
+}
+
+if(typeof window!=='undefined'&&document.getElementById){
+ const url=api.split('/board')[0]+'/poll', root=$('#poll'), shortcut=$('#meet')
+ const dates=['','01-06','01-13','01-20','01-27','02-03']
+ const day=(i,d)=>'2027-'+dates[i].slice(0,3)+String(+dates[i].slice(3)+d).padStart(2,'0')
+ const label=(i,d)=>day(i,d).slice(5).replace('-','/')+(d?' 四':' 三')
+ const clock=n=>String(8+Math.floor(n/2)).padStart(2,'0')+':'+(n%2?'30':'00')
+ const range=(i,n)=>label(i,+(n>=30))+'　'+clock(n%30)+'–'+clock(n%30+6)
+ const zero='0'.repeat(60)
+ let i=1, rows=[], loaded=false, sending=false, dirty=false, bits=[], anchor=-1, drag=false, preview=-1, serial=0
+ const who=()=>names.indexOf(person)
+ const vote=(j,k=i)=>rows.find(r=>r.week===k+1&&r.slot===j)?.value
+ const fixed=k=>vote(6,k)!==undefined
+ const upcoming=()=>dates.findIndex((_,k)=>k&&Date.now()<Date.parse(day(k,1)+'T23:00:00+08:00'))
+ const current=()=>Math.max(1,upcoming())
+ i=current()
+ const status=t=>$('#pollMsg').textContent=t
+ function calendar(k,n){
+  const start=Date.parse(day(k,+(n>=30))+'T08:00:00+08:00')+n%30*1800000
+  const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+  const file=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Winter Practice//TW','BEGIN:VEVENT','UID:winter2027-'+k+'@rayhuang2006.github.io','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(start),'DTEND:'+stamp(start+10800000),'SUMMARY:寒假練習簿 · '+weeks[k].title,'URL:https://rayhuang2006.github.io/2027-winter-practice/#poll-'+(k+1),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
+  const a=el('a','加入行事曆 ↗')
+  a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(file);a.download='week-'+(k+1)+'.ics';return a
+ }
+ function refreshDates(){
+  const k=current()
+  shortcut.textContent=fixed(k)?'下次上課　'+range(k,+vote(6,k))+' ↗':'第 '+(k+1)+' 週約課　'+label(k,0)+' / '+label(k,1)+' ↗'
+  shortcut.hidden=tab===2||upcoming()<0
+  document.querySelectorAll('#schedule .row small').forEach((node,j)=>{
+   node.textContent=!j?'已結束':fixed(j)?range(j,+vote(6,j)):label(j,0)+' 或 '+label(j,1)+' · 約課中'
+   weeks[j].date=!j?'已結束':fixed(j)?range(j,+vote(6,j)):'日期待訂'
+  })
+  if(tab!==2)$('#over').textContent='中央數學  /  WEEK '+num(w)+'   ·   '+date(w)
+ }
+ function reset(){bits=(vote(who())||zero).split('');anchor=preview=-1;dirty=drag=false}
+ function valid(){return loaded&&!sending&&who()>=0&&!fixed(i)}
+ function drawPoll(){
+  root.replaceChildren()
+  const bar=el('div','','weekbar')
+  for(let k=1;k<=5;k++){
+   const b=btn('W'+num(k),()=>switchTo(k),i===k?'pick':'')
+   b.setAttribute('aria-pressed',i===k);b.disabled=sending;bar.append(b)
+  }
+  root.append(bar,el('h2',weeks[i].title+' · '+(fixed(i)?'上課時間':'哪天有空？')))
+  if(!loaded){root.append(btn('重新連線',()=>sync()));return}
+  const locked=fixed(i), summary=el('div','','suggest')
+  if(locked){
+   const n=+vote(6)
+   summary.append(el('strong',range(i,n)),el('p','台灣時間 · 已敲定'),calendar(i,n))
+  }else{
+   const s=el('select','','who');s.setAttribute('aria-label','投票名字')
+   s.add(new Option('選擇名字',''));names.forEach(n=>s.add(new Option(n,n)))
+   s.value=member()?person:'';s.disabled=sending
+   s.onchange=()=>{if(!canLeave()){s.value=person;return}choose(s.value);reset();drawPoll();status('')}
+   const id=el('label','我是 ');id.append(s);root.append(id)
+   const missing=names.filter((_,j)=>j<=3&&!vote(j))
+   summary.append(el('strong','連續 3 小時 · 台灣時間'),el('p',missing.length?'還在等 '+missing.join('、'):'主講和三位學員都填好了！'))
+  }
+  const slots=[]
+  for(let n=0;n<60;n++){
+   if(n%30>24)continue
+   const ok=names.map((_,j)=>vote(j)?.slice(n,n+6)==='111111')
+   if(!ok[3])continue
+   slots.push({n,students:ok.slice(0,3).filter(Boolean).length,extra:ok.slice(4).filter(Boolean).length})
+  }
+  slots.sort((a,b)=>b.students-a.students||b.extra-a.extra||a.n-b.n)
+  const desc=t=>range(i,t.n)+'　'+t.students+'/3 學員'+(t.extra?' · 學長 +'+t.extra:'')
+  if(!locked){
+   if(slots[0]?.students){
+    summary.append(el('b','目前最合適的時段'))
+    slots.slice(0,3).filter(t=>t.students===slots[0].students&&t.extra===slots[0].extra).forEach(t=>summary.append(el('div',desc(t))))
+   }else summary.append(el('div',slots.length?'還沒有學員能和主講一起上滿三小時。':'等主講填好連續三小時，就能比對大家的時間。'))
+  }
+  root.append(summary)
+  const admin=el('details',''), key=el('input',''), list=el('select','')
+  admin.append(el('summary','主講人 · '+(locked?'重新開放':'敲定時間')))
+  key.type='password';key.placeholder='管理碼';key.autocomplete='off';key.setAttribute('aria-label','管理碼')
+  if(!locked){list.setAttribute('aria-label','敲定時段');slots.forEach(t=>list.add(new Option(desc(t),String(t.n))));admin.append(list)}
+  const action=btn(locked?'重新開放投票':'確認上課時間',()=>{
+   if(dirty||anchor>=0)return status('先送出或還原這次的修改，再敲定時間。')
+   if(!key.value)return status('請填管理碼。')
+   if(confirm(locked?'重新開放投票？會保留原本的票。':'確定 '+range(i,+list.value)+' 上課？'))sync({slot:6,value:locked?null:+list.value,key:key.value})
+  })
+  action.disabled=sending||(!locked&&!slots.length)
+  admin.append(key,action)
+  if(!locked){
+   root.append(el('p','點第一格和最後一格，整段就會選起來。電腦也能拖曳。從打勾的格子開始就能取消。','guide'),
+    el('small','每格半小時，數字是已送出的可參加人數。選名免登入，任何人都能查看或修改各名字的時段。'))
+   const grid=el('div','','times')
+   grid.id='slots'
+   const head=el('div','','timehead');head.append(el('span','開始'),el('b',label(i,0)),el('b',label(i,1)));grid.append(head)
+   for(let t=0;t<30;t++){
+    grid.append(el('span',clock(t)))
+    for(let d=0;d<2;d++){
+     const n=t+d*30,b=btn('',e=>{if(e.detail===0||!mouseClick)tap(n)})
+     const count=names.filter((_,j)=>vote(j)?.[n]==='1').length
+     b.dataset.n=n;b.textContent=count?count+' 人':'–';b.style.setProperty('--heat',String(count*.11))
+     b.setAttribute('aria-label',label(i,d)+' '+clock(t)+' 到 '+clock(t+1)+'，'+count+' 人')
+     b.disabled=!valid()
+     b.onpointerdown=e=>{mouseClick=e.pointerType==='mouse';if(mouseClick&&e.button===0&&valid()){drag=true;preview=n;if(anchor<0){anchor=n;fresh=true}else fresh=false;paint()}}
+     b.onpointerenter=()=>{if(drag&&Math.floor(n/30)===Math.floor(anchor/30)){preview=n;paint()}}
+     grid.append(b)
+    }
+   }
+   root.append(grid)
+   const controls=el('div','','pollControls'),hint=el('small','');hint.id='hintTime'
+   const save=btn('送出時段',()=>{if(!bits.includes('1'))return status('整週沒空的話，點「兩天都不行」就好。');sync({slot:who(),value:bits.join('')})},'send')
+   save.id='sendVote'
+   const clear=btn('還原',()=>{reset();paint();status('')})
+   const none=btn('兩天都不行',()=>{if(confirm('送出這週兩天都沒空？'))sync({slot:who(),value:zero})})
+   clear.disabled=none.disabled=!valid()
+   controls.append(hint,clear,none,save);root.append(controls)
+   if(vote(who()))root.append(btn('撤回這週的投票',()=>{if(confirm('撤回這週的投票？'))sync({slot:who(),value:null})},'withdraw'))
+   paint()
+  }
+  root.append(admin)
+ }
+ let mouseClick=false,fresh=false
+ function between(n,end){return anchor>=0&&end>=0&&n>=Math.min(anchor,end)&&n<=Math.max(anchor,end)}
+ function tap(n){
+  if(!valid())return
+  status('')
+  if(anchor<0||Math.floor(n/30)!==Math.floor(anchor/30))anchor=n
+  else{
+   const val=bits[anchor]==='1'?'0':'1'
+   bits=bits.map((v,j)=>between(j,n)?val:v);dirty=bits.join('')!==(vote(who())||zero);anchor=-1
+  }
+  preview=-1;paint()
+ }
+ window.addEventListener('pointerup',()=>{
+  if(!drag)return
+  drag=false
+  if(preview!==anchor||!fresh)tap(preview)
+  else{preview=-1;paint()}
+ })
+ window.addEventListener('pointercancel',()=>{drag=false;preview=-1;paint()})
+ function paint(){
+  if(!$('#slots'))return
+  root.querySelectorAll('#slots button').forEach(b=>{
+   const n=+b.dataset.n
+   b.className=(bits[n]==='1'?'marked ':'')+(anchor===n||between(n,preview)?'edge':'')
+   b.setAttribute('aria-pressed',bits[n]==='1')
+  })
+  $('#sendVote').disabled=!valid()||anchor>=0||!dirty
+  $('#hintTime').textContent=who()<0?'先選上面的名字':anchor>=0?clock(anchor%30)+' 開始，再點最後一格（含）':dirty?'還沒送出 · 已選 '+bits.filter(v=>v==='1').length/2+' 小時':vote(who())===zero?'已送出 · 兩天都不行':vote(who())?'這週已填，可以修改':'這週還沒填'
+ }
+ function canLeave(){return !sending&&(!(dirty||anchor>=0)||confirm('還有時段沒送出，要放棄這次修改嗎？'))}
+ function switchTo(k){
+  if(k===i||!canLeave())return
+  i=k;reset();drawPoll();status('');history.replaceState(null,'','#poll-'+(i+1))
+ }
+ async function sync(data){
+  if(sending)return
+  const ticket=++serial
+  if(data){sending=true;status('送出中…');root.inert=true}
+  try{
+   const res=await fetch(url,{method:data?'POST':'GET',body:data?JSON.stringify({...data,week:i+1}):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
+   if(ticket!==serial)return
+   if(res.status===403)return status('管理碼不對，再試一次。')
+   if(res.status===409){status('時段已變動，請重新確認。');return}
+   if(!res.ok)throw Error()
+   const next=(await res.json()).votes
+   if(ticket!==serial||!Array.isArray(next))return
+   const changed=!loaded||JSON.stringify(next)!==JSON.stringify(rows)
+   rows=next;loaded=true;refreshDates()
+   if(data){sending=false;status(data.slot===6?'課表已更新。':data.value===null?'已撤回。':'已送出！')}
+   if(tab===2&&(data||changed)){
+    if(!data&&(dirty||anchor>=0||root.querySelector('details[open]'))&&!fixed(i))return
+    reset();drawPoll()
+   }
+  }catch{if(ticket===serial)status(data?'還沒確認送出成功，請稍後再試。':'約課暫時連不上，稍後會重試。')}
+  finally{if(data){sending=false;root.inert=false}}
+ }
+ const old=window.onClassTab
+ window.onClassTab=(k,t)=>{
+  old?.(k,t);refreshDates()
+  if(t===2){reset();drawPoll();history.replaceState(null,'','#poll-'+(i+1));sync()}
+ }
+ window.leavePoll=()=>{if(!canLeave())return false;reset();return true}
+ shortcut.onclick=()=>{i=current();go(w,2)}
+ const match=location.hash.match(/^#poll(?:-([2-6]))?$/)
+ if(match){i=match[1]?+match[1]-1:current();go(w,2)}
+ else{refreshDates();sync()}
+ setInterval(()=>{if(!document.hidden)sync()},15000)
 }
 </script></html>

@@ -124,3 +124,38 @@ body.projecting{overflow:hidden}
   .cover svg{width:min(40%,210px);margin-top:6px}
   #remote{height:46px}
 }
+
+/* Weekly availability */
+#meet{margin:16px 0 0;padding:10px 15px;background:#fff2bd;border-left:4px solid var(--red);font-weight:700;text-align:left}
+#poll{margin-bottom:50px}
+#poll button,#poll select,#poll input{min-height:44px;cursor:pointer}
+#poll input,#poll details select{border:1px solid var(--rule);background:white;padding:6px;max-width:100%}
+.weekbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:22px}
+.weekbar button{font:bold 16px monospace;background:#edece4}
+.weekbar .pick,.pollControls .send,#poll details button{background:#192e49;color:white;border-radius:4px}
+.suggest{background:#fff2bd;padding:16px 18px;margin:18px 0;overflow-wrap:anywhere}
+.suggest p{margin:4px 0 8px}
+.suggest b,.suggest a,.withdraw{color:var(--red)}
+#poll .guide{margin-bottom:3px}
+.times,.timehead{display:grid;grid-template-columns:62px 1fr 1fr;gap:3px;text-align:center;align-items:center}
+.times{margin-top:12px;user-select:none;-webkit-user-select:none}
+.timehead{position:sticky;top:0;z-index:1;background:#faf8ef;grid-column:1/-1;padding:12px 0;border-bottom:2px solid}
+.times>span{font:bold 14px monospace}
+.times button{background:rgba(47,133,111,var(--heat));border:1px solid #ced5cd;font-size:14px;touch-action:manipulation}
+.times button.marked{background:#23594c;color:#fff}
+.times button.marked:before{content:'✓ ';font-weight:bold}
+.times button.edge{outline:3px solid var(--red);outline-offset:-3px}
+.times button:disabled{opacity:1}
+.pollControls{position:sticky;bottom:0;background:#faf8ef;padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-block:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.pollControls .send,#poll details button{padding:6px 14px}
+#poll details{margin-top:16px;border-top:1px dashed var(--rule);padding:14px 0}
+#poll summary{cursor:pointer;font-weight:bold}
+#poll details>*:not(summary){display:block;margin-top:10px}
+#pollMsg:not(:empty){position:sticky;top:0;z-index:3;background:#192e49;color:white;padding:8px 12px}
+#pollMsg:not(:empty)+#poll .timehead{top:42px}
+@media(max-width:620px){
+ .pollControls small{width:100%}
+ .pollControls button{font-size:14px;padding-inline:4px}
+ .suggest{font-size:14px;padding:12px}
+ #poll h2{font-size:20px}
+}

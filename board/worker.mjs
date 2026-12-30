@@ -52,8 +52,39 @@ async function proofs(req,env,u){
  const saved=await bucket.put(key,jpg,{onlyIf:existing?{etagMatches:existing.etag}:{etagDoesNotMatch:'*'},customMetadata:{token,note:encodeURIComponent(note)}})
  return reply({ok:!!saved},saved?200:409)
 }
+// 30 half-hours per day, Wednesday then Thursday. Slot 6 is the confirmed start.
+async function poll(req,db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS availability (week INTEGER, slot INTEGER, value TEXT, PRIMARY KEY(week,slot))").run()
+ if(req.method==='POST'){
+  if(req.headers.get('Origin')!==origin)return reply({},403)
+  if(+req.headers.get('Content-Length')>2048)return reply({},413)
+  const {week,slot,value,key}=await req.json()
+  if(!Number.isInteger(week)||week<2||week>6||!Number.isInteger(slot)||slot<0||slot>6)return reply({},400)
+  if(slot===6){
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(key)))
+   if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!=='681e0fd54c398a8b06e6136db80b29228ff4ebd00650908fbcf0ee9cf89e2783')return reply({},403)
+   if(value===null)await db.prepare('DELETE FROM availability WHERE week=? AND slot=6').bind(week).run()
+   else {
+    if(!Number.isInteger(value)||value<0||value>=60||value%30>24)return reply({},400)
+    const mask='1'.repeat(6)
+    const res=await db.prepare("INSERT OR REPLACE INTO availability SELECT ?,6,? WHERE EXISTS (SELECT 1 FROM availability WHERE week=? AND slot=3 AND substr(value,?,6)=?)").bind(week,String(value),week,value+1,mask).run()
+    if(!res.meta.changes)return reply({},409)
+   }
+  }else{
+   if(value!==null&&(typeof value!=='string'||!/^[01]{60}$/.test(value)))return reply({},400)
+   const lock=' NOT EXISTS (SELECT 1 FROM availability WHERE week=? AND slot=6)'
+   const res=await (value===null?db.prepare('DELETE FROM availability WHERE week=? AND slot=? AND'+lock).bind(week,slot,week):
+    db.prepare('INSERT OR REPLACE INTO availability SELECT ?,?,? WHERE'+lock).bind(week,slot,value,week)).run()
+   if(!res.meta.changes&&value!==null)return reply({},409)
+  }
+ }else if(req.method!=='GET')return reply({},405)
+ const {results}=await db.prepare('SELECT week,slot,value FROM availability ORDER BY week,slot').all()
+ return reply({votes:results})
+}
+
 export default {async fetch(req,env){
  const u=new URL(req.url)
+ if(u.pathname==='/api/poll'){try{return await poll(req,env.DB)}catch{return reply({},400)}}
  if(u.pathname==='/api/proofs'){try{return await proofs(req,env,u)}catch{return reply({},400)}}
  if(u.pathname!='/api/board')return Response.redirect(origin+'/2027-winter-practice/',302)
  if(req.method==='OPTIONS')return new Response(null,{headers:{...headers,'Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'}})

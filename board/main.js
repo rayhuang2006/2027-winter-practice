@@ -170,9 +170,10 @@ function resetWeek(){
  statusText('連線中');attach($('#form'),$('#body'),'');update()
 }
 function go(i,t){
+ if(tab===2&&typeof window!=='undefined'&&window.leavePoll&&!window.leavePoll())return
  if(busy&&i!==w){$("#week").value=w;return warn("等這筆儲存完再換週。")}
  const changed=i!==w; w=i;tab=t;$('#week').value=i;$('#prev').disabled=i===0;$('#next').disabled=i===5
- $('#title').textContent=t===2?'六週課表':weeks[i].title
+ $('#title').textContent=t===2?'下次哪天見？':weeks[i].title
  $('#over').textContent='中央數學  /  '+(t===2?'WINTER  ·  2027':'WEEK '+num(i)+'   ·   '+date(i))
  $('#read').textContent=t===1?'回題單 ↗':'讀講義 ↗';$('.jump').hidden=t===2
  document.querySelectorAll('nav [data-tab]').forEach((b,j)=>b.className=j===t?'on':'')
