@@ -1,184 +1,169 @@
+// Compare attendance first, then count each preference rank in order.
+function rankSlots(ballots){
+ const slots=Array.from({length:10},(_,id)=>({id,count:0,ranks:Array(10).fill(0)}))
+ for(const ballot of ballots)ballot.forEach((id,r)=>{slots[id].count++;slots[id].ranks[r]++})
+ return slots.sort((a,b)=>{
+  if(a.count!==b.count)return b.count-a.count
+  for(let r=0;r<10;r++)if(a.ranks[r]!==b.ranks[r])return b.ranks[r]-a.ranks[r]
+  return a.id-b.id
+ })
+}
 if(typeof window!=='undefined'&&document.getElementById){
- const url=api.split('/board')[0]+'/poll', root=$('#poll'), shortcut=$('#meet')
- const dates=['','01-06','01-13','01-20','01-27','02-03']
- const day=(i,d)=>'2027-'+dates[i].slice(0,3)+String(+dates[i].slice(3)+d).padStart(2,'0')
- const label=(i,d)=>day(i,d).slice(5).replace('-','/')+(d?' 四':' 三')
- const clock=n=>String(8+Math.floor(n/2)).padStart(2,'0')+':'+(n%2?'30':'00')
- const range=(i,n)=>label(i,+(n>=30))+'　'+clock(n%30)+'–'+clock(n%30+6)
- const zero='0'.repeat(60)
- let i=1, rows=[], loaded=false, sending=false, dirty=false, bits=[], anchor=-1, drag=false, preview=-1, serial=0
- const who=()=>names.indexOf(person)
- const vote=(j,k=i)=>rows.find(r=>r.week===k+1&&r.slot===j)?.value
- const fixed=k=>vote(6,k)!==undefined
- const upcoming=()=>dates.findIndex((_,k)=>k&&Date.now()<Date.parse(day(k,1)+'T23:00:00+08:00'))
- const current=()=>Math.max(1,upcoming())
- i=current()
- const status=t=>$('#pollMsg').textContent=t
- function calendar(k,n){
-  const start=Date.parse(day(k,+(n>=30))+'T08:00:00+08:00')+n%30*1800000
-  const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
-  const file=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Winter Practice//TW','BEGIN:VEVENT','UID:winter2027-'+k+'@rayhuang2006.github.io','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(start),'DTEND:'+stamp(start+10800000),'SUMMARY:寒假練習簿 · '+weeks[k].title,'URL:https://rayhuang2006.github.io/2027-winter-practice/#poll-'+(k+1),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
-  const a=el('a','加入行事曆 ↗')
-  a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(file);a.download='week-'+(k+1)+'.ics';return a
+ const url=api.split('/board')[0]+'/ranked', root=$('#poll'), meet=$('#meet')
+ const hours=[9,13,14,15,19],pad=n=>String(n).padStart(2,'0')
+ const time=n=>pad(hours[n%5])+':00–'+pad(hours[n%5]+3)+':00'
+ const dateAt=(k,d)=>new Date(Date.UTC(2027,0,6+7*(k-1)+d))
+ function day(k,d){
+  const x=dateAt(k,d)
+  return (x.getUTCMonth()+1)+'/'+x.getUTCDate()+'（'+(d?'四':'三')+'）'
  }
- function refreshDates(){
-  const k=current()
-  shortcut.textContent=fixed(k)?'下次上課　'+range(k,+vote(6,k))+' ↗':'第 '+(k+1)+' 週約課　'+label(k,0)+' / '+label(k,1)+' ↗'
-  shortcut.hidden=tab===2||upcoming()<0
+ const full=(k,n)=>day(k,+(n>=5))+' '+time(n)
+ let rows=[],loaded=false,sending=false,epoch=0,edit=[],dirty=false,side=0
+ const weekRows=k=>rows.filter(r=>r.week===k+1)
+ const results=k=>rankSlots(weekRows(k).map(r=>r.choices))
+ const best=k=>results(k).find(s=>s.count)
+ const upcoming=()=>[1,2,3,4,5].find(k=>{
+  const n=best(k)?.id??9
+  return Date.now()<dateAt(k,+(n>=5)).getTime()+(hours[n%5]+3-8)*3600000
+ })
+ let i=upcoming()||1
+ const who=()=>names.indexOf(person)
+ const own=()=>weekRows(i).find(r=>r.slot===who())?.choices
+ const msg=t=>$('#pollMsg').textContent=t
+ function reset(){edit=[...(own()||[])];dirty=false}
+ function changed(){dirty=JSON.stringify(edit)!==JSON.stringify(own()||[]);msg('')}
+ const leave=()=>!sending&&(!dirty||confirm('這週還沒送出，要放棄剛才的修改嗎？'))
+ function refresh(){
+  const k=upcoming(),top=k&&best(k)
+  meet.hidden=tab===2||!k
+  if(k)meet.textContent=(top?'目前共識　'+full(k,top.id):'第 '+(k+1)+' 週約課　'+day(k,0)+' / '+day(k,1))+' ↗'
   document.querySelectorAll('#schedule .row small').forEach((node,j)=>{
-   node.textContent=!j?'已結束':fixed(j)?range(j,+vote(6,j)):label(j,0)+' 或 '+label(j,1)+' · 約課中'
-   weeks[j].date=!j?'已結束':fixed(j)?range(j,+vote(6,j)):'日期待訂'
+   const lead=best(j)
+   weeks[j].date=!j?'已結束':lead?'暫定 '+full(j,lead.id):'日期待訂'
+   node.textContent=!j||lead?weeks[j].date:day(j,0)+' / '+day(j,1)
   })
   if(tab!==2)$('#over').textContent='中央數學  /  WEEK '+num(w)+'   ·   '+date(w)
  }
- function reset(){bits=(vote(who())||zero).split('');anchor=preview=-1;dirty=drag=false}
- function valid(){return loaded&&!sending&&who()>=0&&!fixed(i)}
+ function eventLink(k,n){
+  const start=dateAt(k,+(n>=5)).getTime()+(hours[n%5]-8)*3600000
+  const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+  const file=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Winter Practice//TW','BEGIN:VEVENT','UID:winter2027-'+k+'@rayhuang2006.github.io','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(start),'DTEND:'+stamp(start+10800000),'SUMMARY:寒假練習簿 · '+weeks[k].title+'（暫定）','URL:https://rayhuang2006.github.io/2027-winter-practice/#poll-'+(k+1),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
+  const a=el('a','下載暫定行程')
+  a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(file);a.download='week-'+(k+1)+'.ics';return a
+ }
+ function changeDate(k,d){
+  if(k!==i){if(!leave())return;i=k;reset();msg('')}
+  side=d;history.replaceState(null,'','#poll-'+(i+1));drawPoll()
+ }
+ function calendar(){
+  const box=el('div','','month')
+  for(const t of '日一二三四五六')box.append(el('b',t))
+  for(let j=0;j<42;j++){
+   const k=Math.floor(j/7),d=j%7-3,x=new Date(Date.UTC(2027,0,j-4))
+   const label=(x.getUTCMonth()===0?'':x.getUTCMonth()+1+'/')+x.getUTCDate()
+   if(k&&[0,1].includes(d)){
+    const active=k===i&&d===side
+    const b=btn(label,()=>changeDate(k,d),active?'chosen':i===k?'pair':'')
+    b.setAttribute('aria-label',day(k,d));b.setAttribute('aria-pressed',active)
+    box.append(b)
+   }else box.append(el('span',label))
+  }
+  return box
+ }
  function drawPoll(){
-  root.replaceChildren()
-  const bar=el('div','','weekbar')
-  for(let k=1;k<=5;k++){
-   const b=btn('W'+num(k),()=>switchTo(k),i===k?'pick':'')
-   b.setAttribute('aria-pressed',i===k);b.disabled=sending;bar.append(b)
+  const layout=el('div','','pollLayout'),left=el('div'),right=el('div')
+  const head=el('div','','pollHead'),select=el('select','','who')
+  select.setAttribute('aria-label','投票名字');select.add(new Option('選擇名字',''))
+  names.forEach(n=>select.add(new Option(n,n)))
+  select.value=member()?person:''
+  select.onchange=()=>{if(!leave()){select.value=person;return}choose(select.value);reset();msg('');drawPoll()}
+  head.append(el('strong','2027 年 1–2 月'),select)
+  left.append(head,calendar())
+  layout.append(left,right);root.replaceChildren(layout)
+  const title=el('div','','pollHead')
+  title.append(el('strong','W'+num(i)+'　'+weeks[i].title),el('small','台灣時間'))
+  right.append(title)
+  if(!loaded){right.append(btn('重新讀取投票',()=>sync()));return}
+  const lead=best(i),responses=weekRows(i).length,info=el('div','','consensus')
+  info.append(el('small','目前共識　·　'+responses+' 人已填'),el('strong',lead?full(i,lead.id):responses?'目前沒人能來':'等大家選時間'))
+  if(lead)info.append(el('span',lead.count+' 人可以，'+lead.ranks[0]+' 人排第一　'),eventLink(i,lead.id))
+  const rules=el('details','')
+  rules.append(el('summary','共識怎麼算？'),el('small','每人一票。先比能來的人數，同票依序比各志願票數，全同就選較早的時間。有人改票時會重算，已下載的行程不會跟著變。'))
+  info.append(rules);left.append(info)
+  const tabs=el('div','','dayTabs')
+  for(let d=0;d<2;d++){
+   const b=btn(day(i,d),()=>changeDate(i,d),side===d?'chosen':'')
+   b.setAttribute('aria-pressed',side===d);tabs.append(b)
   }
-  root.append(bar,el('h2',weeks[i].title+' · '+(fixed(i)?'上課時間':'哪天有空？')))
-  if(!loaded){root.append(btn('重新連線',()=>sync()));return}
-  const locked=fixed(i), summary=el('div','','suggest')
-  if(locked){
-   const n=+vote(6)
-   summary.append(el('strong',range(i,n)),el('p','台灣時間 · 已敲定'),calendar(i,n))
-  }else{
-   const s=el('select','','who');s.setAttribute('aria-label','投票名字')
-   s.add(new Option('選擇名字',''));names.forEach(n=>s.add(new Option(n,n)))
-   s.value=member()?person:'';s.disabled=sending
-   s.onchange=()=>{if(!canLeave()){s.value=person;return}choose(s.value);reset();drawPoll();status('')}
-   const id=el('label','我是 ');id.append(s);root.append(id)
-   const missing=names.filter((_,j)=>j<=3&&!vote(j))
-   summary.append(el('strong','連續 3 小時 · 台灣時間'),el('p',missing.length?'還在等 '+missing.join('、'):'主講和三位學員都填好了！'))
-  }
-  const slots=[]
-  for(let n=0;n<60;n++){
-   if(n%30>24)continue
-   const ok=names.map((_,j)=>vote(j)?.slice(n,n+6)==='111111')
-   if(!ok[3])continue
-   slots.push({n,students:ok.slice(0,3).filter(Boolean).length,extra:ok.slice(4).filter(Boolean).length})
-  }
-  slots.sort((a,b)=>b.students-a.students||b.extra-a.extra||a.n-b.n)
-  const desc=t=>range(i,t.n)+'　'+t.students+'/3 學員'+(t.extra?' · 學長 +'+t.extra:'')
-  if(!locked){
-   if(slots[0]?.students){
-    summary.append(el('b','目前最合適的時段'))
-    slots.slice(0,3).filter(t=>t.students===slots[0].students&&t.extra===slots[0].extra).forEach(t=>summary.append(el('div',desc(t))))
-   }else summary.append(el('div',slots.length?'還沒有學員能和主講一起上滿三小時。':'等主講填好連續三小時，就能比對大家的時間。'))
-  }
-  root.append(summary)
-  const admin=el('details',''), key=el('input',''), list=el('select','')
-  admin.append(el('summary','主講人 · '+(locked?'重新開放':'敲定時間')))
-  key.type='password';key.placeholder='管理碼';key.autocomplete='off';key.setAttribute('aria-label','管理碼')
-  if(!locked){list.setAttribute('aria-label','敲定時段');slots.forEach(t=>list.add(new Option(desc(t),String(t.n))));admin.append(list)}
-  const action=btn(locked?'重新開放投票':'確認上課時間',()=>{
-   if(dirty||anchor>=0)return status('先送出或還原這次的修改，再敲定時間。')
-   if(!key.value)return status('請填管理碼。')
-   if(confirm(locked?'重新開放投票？會保留原本的票。':'確定 '+range(i,+list.value)+' 上課？'))sync({slot:6,value:locked?null:+list.value,key:key.value})
-  })
-  action.disabled=sending||(!locked&&!slots.length)
-  admin.append(key,action)
-  if(!locked){
-   root.append(el('p','點第一格和最後一格，整段就會選起來。電腦也能拖曳。從打勾的格子開始就能取消。','guide'),
-    el('small','每格半小時，數字是已送出的可參加人數。選名免登入，任何人都能查看或修改各名字的時段。'))
-   const grid=el('div','','times')
-   grid.id='slots'
-   const head=el('div','','timehead');head.append(el('span','開始'),el('b',label(i,0)),el('b',label(i,1)));grid.append(head)
-   for(let t=0;t<30;t++){
-    grid.append(el('span',clock(t)))
-    for(let d=0;d<2;d++){
-     const n=t+d*30,b=btn('',e=>{if(e.detail===0||!mouseClick)tap(n)})
-     const count=names.filter((_,j)=>vote(j)?.[n]==='1').length
-     b.dataset.n=n;b.textContent=count?count+' 人':'–';b.style.setProperty('--heat',String(count*.11))
-     b.setAttribute('aria-label',label(i,d)+' '+clock(t)+' 到 '+clock(t+1)+'，'+count+' 人')
-     b.disabled=!valid()
-     b.onpointerdown=e=>{mouseClick=e.pointerType==='mouse';if(mouseClick&&e.button===0&&valid()){drag=true;preview=n;if(anchor<0){anchor=n;fresh=true}else fresh=false;paint()}}
-     b.onpointerenter=()=>{if(drag&&Math.floor(n/30)===Math.floor(anchor/30)){preview=n;paint()}}
-     grid.append(b)
-    }
+  right.append(tabs,el('small',who()<0?'先選名字，再勾方便的時段。':'兩天都可以勾，下面一起排志願。'))
+  const choices=el('div','','choices'),order=el('div','','order'),actions=el('div','','pollActions')
+  right.append(choices,el('strong','我的志願序'),order,actions,el('small','免登入，知道網址的人都能查看或修改各名字的票。'))
+  const scores=results(i)
+  function paint(){
+   choices.replaceChildren();order.replaceChildren();actions.replaceChildren()
+   for(let n=side*5;n<side*5+5;n++){
+    const selected=edit.includes(n),score=scores.find(s=>s.id===n)
+    const b=btn('',()=>{
+     if(selected)edit.splice(edit.indexOf(n),1);else edit.push(n)
+     changed();paint();choices.children[n%5].focus({preventScroll:true})
+    },selected?'ticked':'')
+    b.disabled=who()<0;b.setAttribute('aria-pressed',selected)
+    b.append(el('span',selected?'✓':'','tick'),el('b',time(n)),el('small',score.count+' 人可到'))
+    choices.append(b)
    }
-   root.append(grid)
-   const controls=el('div','','pollControls'),hint=el('small','');hint.id='hintTime'
-   const save=btn('送出時段',()=>{if(!bits.includes('1'))return status('整週沒空的話，點「兩天都不行」就好。');sync({slot:who(),value:bits.join('')})},'send')
-   save.id='sendVote'
-   const clear=btn('還原',()=>{reset();paint();status('')})
-   const none=btn('兩天都不行',()=>{if(confirm('送出這週兩天都沒空？'))sync({slot:who(),value:zero})})
-   clear.disabled=none.disabled=!valid()
-   controls.append(hint,clear,none,save);root.append(controls)
-   if(vote(who()))root.append(btn('撤回這週的投票',()=>{if(confirm('撤回這週的投票？'))sync({slot:who(),value:null})},'withdraw'))
-   paint()
+   if(!edit.length)order.append(el('small',own()?.length===0&&!dirty?'已填兩天都不行':'勾選後，最想上的時段放最上面。'))
+   edit.forEach((n,j)=>{
+    const line=el('div','','priority')
+    line.append(el('b',String(j+1)),el('span',full(i,n)))
+    for(const step of [-1,1]){
+     const dest=j+step,b=btn(step<0?'↑':'↓',()=>{
+      edit.splice(j,1);edit.splice(dest,0,n);changed();paint()
+     })
+     b.setAttribute('aria-label',full(i,n)+(step<0?' 往上移':' 往下移'))
+     b.disabled=dest<0||dest>=edit.length;line.append(b)
+    }
+    const del=btn('×',()=>{edit.splice(j,1);changed();paint()})
+    del.setAttribute('aria-label','移除 '+full(i,n));line.append(del);order.append(line)
+   })
+   const save=btn(dirty?'送出志願':own()?'已送出 ✓':'送出志願',()=>sync({choices:edit}),'send')
+   save.disabled=!dirty||!edit.length||who()<0
+   const none=btn('兩天都不行',()=>{if(confirm('這週兩天都沒空，送出這個回覆？'))sync({choices:[]})})
+   none.disabled=who()<0
+   actions.append(none,save)
+   if(dirty)actions.prepend(btn('還原',()=>{reset();paint()}))
+   else if(own())actions.prepend(btn('撤票',()=>{if(confirm('撤回這週的投票？'))sync({choices:null})}))
   }
-  root.append(admin)
- }
- let mouseClick=false,fresh=false
- function between(n,end){return anchor>=0&&end>=0&&n>=Math.min(anchor,end)&&n<=Math.max(anchor,end)}
- function tap(n){
-  if(!valid())return
-  status('')
-  if(anchor<0||Math.floor(n/30)!==Math.floor(anchor/30))anchor=n
-  else{
-   const val=bits[anchor]==='1'?'0':'1'
-   bits=bits.map((v,j)=>between(j,n)?val:v);dirty=bits.join('')!==(vote(who())||zero);anchor=-1
-  }
-  preview=-1;paint()
- }
- window.addEventListener('pointerup',()=>{
-  if(!drag)return
-  drag=false
-  if(preview!==anchor||!fresh)tap(preview)
-  else{preview=-1;paint()}
- })
- window.addEventListener('pointercancel',()=>{drag=false;preview=-1;paint()})
- function paint(){
-  if(!$('#slots'))return
-  root.querySelectorAll('#slots button').forEach(b=>{
-   const n=+b.dataset.n
-   b.className=(bits[n]==='1'?'marked ':'')+(anchor===n||between(n,preview)?'edge':'')
-   b.setAttribute('aria-pressed',bits[n]==='1')
-  })
-  $('#sendVote').disabled=!valid()||anchor>=0||!dirty
-  $('#hintTime').textContent=who()<0?'先選上面的名字':anchor>=0?clock(anchor%30)+' 開始，再點最後一格（含）':dirty?'還沒送出 · 已選 '+bits.filter(v=>v==='1').length/2+' 小時':vote(who())===zero?'已送出 · 兩天都不行':vote(who())?'這週已填，可以修改':'這週還沒填'
- }
- function canLeave(){return !sending&&(!(dirty||anchor>=0)||confirm('還有時段沒送出，要放棄這次修改嗎？'))}
- function switchTo(k){
-  if(k===i||!canLeave())return
-  i=k;reset();drawPoll();status('');history.replaceState(null,'','#poll-'+(i+1))
+  paint()
  }
  async function sync(data){
   if(sending)return
-  const ticket=++serial
-  if(data){sending=true;status('送出中…');root.inert=true}
+  const ticket=++epoch
+  if(data){sending=true;root.inert=true;msg('送出中…')}
   try{
-   const res=await fetch(url,{method:data?'POST':'GET',body:data?JSON.stringify({...data,week:i+1}):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
-   if(ticket!==serial)return
-   if(res.status===403)return status('管理碼不對，再試一次。')
-   if(res.status===409){status('時段已變動，請重新確認。');return}
+   const res=await fetch(url,{method:data?'POST':'GET',body:data?JSON.stringify({...data,slot:who(),week:i+1}):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
    if(!res.ok)throw Error()
    const next=(await res.json()).votes
-   if(ticket!==serial||!Array.isArray(next))return
-   const changed=!loaded||JSON.stringify(next)!==JSON.stringify(rows)
-   rows=next;loaded=true;refreshDates()
-   if(data){sending=false;status(data.slot===6?'課表已更新。':data.value===null?'已撤回。':'已送出！')}
-   if(tab===2&&(data||changed)){
-    if(!data&&(dirty||anchor>=0||root.querySelector('details[open]'))&&!fixed(i))return
-    reset();drawPoll()
+   if(ticket!==epoch||!Array.isArray(next))return
+   const redraw=!loaded||JSON.stringify(rows)!==JSON.stringify(next)
+   loaded=true;rows=next;refresh()
+   if(tab===2&&(redraw||data)){
+    if(data||!dirty)reset()
+    drawPoll()
    }
-  }catch{if(ticket===serial)status(data?'還沒確認送出成功，請稍後再試。':'約課暫時連不上，稍後會重試。')}
+   if(data)msg(data.choices===null?'已撤票。':'已送出！共識會跟著大家的票更新。')
+   else if($('#pollMsg').textContent.includes('連不上'))msg('')
+  }catch{if(ticket===epoch)msg(data?'還沒確認送出成功，請稍後再試。':'約課暫時連不上，稍後會重試。')}
   finally{if(data){sending=false;root.inert=false}}
  }
  const old=window.onClassTab
  window.onClassTab=(k,t)=>{
-  old?.(k,t);refreshDates()
-  if(t===2){reset();drawPoll();history.replaceState(null,'','#poll-'+(i+1));sync()}
+  old?.(k,t);refresh()
+  if(t===2){reset();msg('');drawPoll();history.replaceState(null,'','#poll-'+(i+1));sync()}
  }
- window.leavePoll=()=>{if(!canLeave())return false;reset();return true}
- shortcut.onclick=()=>{i=current();go(w,2)}
+ window.leavePoll=()=>{if(!leave())return false;reset();return true}
+ meet.onclick=()=>{i=upcoming()||1;side=+(best(i)?.id>=5);go(w,2)}
  const match=location.hash.match(/^#poll(?:-([2-6]))?$/)
- if(match){i=match[1]?+match[1]-1:current();go(w,2)}
- else{refreshDates();sync()}
+ if(match){i=match[1]?+match[1]-1:i;go(w,2)}
+ else{refresh();sync()}
  setInterval(()=>{if(!document.hidden)sync()},15000)
 }
